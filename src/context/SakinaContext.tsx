@@ -101,6 +101,12 @@ export const SakinaProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const html = document.documentElement;
     html.lang = state.language;
     html.dir = state.language === 'ar' ? 'rtl' : 'ltr';
+    html.setAttribute('translate', 'no');
+    html.classList.add('notranslate');
+    document.title =
+      state.language === 'ar'
+        ? 'سَكِينَة — SAKINA | حياة رقمية أكثر أمانًا وطمأنينة'
+        : 'SAKINA — سَكِينَة | Digital Wellbeing & Family Protection';
     if (state.theme === 'dark') {
       html.classList.add('dark');
     } else {

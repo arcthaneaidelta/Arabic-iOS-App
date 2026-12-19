@@ -245,10 +245,15 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={toggleLanguage}
-              className={`p-2 rounded-xl ${scrolled ? 'text-app-primary' : 'text-white'}`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
+                scrolled
+                  ? 'text-app-primary border-app bg-app-main'
+                  : 'text-white border-white/20 bg-white/10'
+              }`}
               aria-label="Switch language"
             >
-              <Globe className="w-4 h-4" />
+              <Globe className="w-3.5 h-3.5" />
+              <span>{state.language === 'ar' ? 'EN' : 'عربي'}</span>
             </button>
             <button
               type="button"

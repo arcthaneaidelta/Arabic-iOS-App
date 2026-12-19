@@ -174,7 +174,7 @@ export const AppLayout: React.FC = () => {
               aria-label="Switch language"
             >
               <Globe className="w-3.5 h-3.5 text-[#0F3D2E] dark:text-[#74B49B]" />
-              <span className="hidden sm:inline">{state.language === 'ar' ? 'EN' : 'عربي'}</span>
+              <span>{state.language === 'ar' ? 'EN' : 'عربي'}</span>
             </button>
 
             <button
