@@ -197,10 +197,10 @@ export const FocusModePage: React.FC = () => {
               type="button"
               disabled={status === 'running'}
               onClick={() => handleSelectDuration(mins)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer disabled:opacity-45 ${
+              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border-2 transition-colors cursor-pointer disabled:opacity-45 ${
                 selectedMinutes === mins
-                  ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]'
-                  : 'bg-app-main text-app-secondary border-app hover:border-[#244C3C]/40'
+                  ? 'sakina-option-selected'
+                  : 'bg-app-main text-app-primary border-app hover:border-[#0F3D2E]/45'
               }`}
             >
               {mins} {t('دقيقة', 'min')}

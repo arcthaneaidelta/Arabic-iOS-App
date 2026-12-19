@@ -180,19 +180,25 @@ export const ProtectionPage: React.FC = () => {
                   setProtectionLevel(lvl.id);
                   showToast(t(`تم تفعيل مستوى الحماية "${lvl.titleAr}".`, `Switched to ${lvl.titleEn} protection.`));
                 }}
-                className={`p-5 rounded-2xl border text-start transition-all cursor-pointer space-y-3 ${
+                className={`p-5 rounded-2xl border-2 text-start transition-all cursor-pointer space-y-3 ${
                   active
-                    ? 'bg-[#E9EEE6]/75 dark:bg-[#25302A] border-[#244C3C] shadow-sakina'
-                    : 'bg-app-surface border-app hover:border-[#244C3C]/35'
+                    ? 'sakina-option-selected'
+                    : 'bg-app-surface border-app text-app-primary hover:border-[#0F3D2E]/40'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-base font-semibold text-app-primary">{t(lvl.titleAr, lvl.titleEn)}</span>
-                  <Badge tone={active ? 'forest' : 'neutral'}>{lvl.strength}%</Badge>
+                  <span className={`text-base font-bold ${active ? 'text-white' : 'text-app-primary'}`}>
+                    {t(lvl.titleAr, lvl.titleEn)}
+                  </span>
+                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${active ? 'bg-[#DFBA72] text-[#0B1914]' : 'bg-app-main text-app-primary'}`}>
+                    {lvl.strength}%
+                  </span>
                 </div>
-                <p className="text-xs text-app-secondary leading-relaxed">{t(lvl.descAr, lvl.descEn)}</p>
-                <div className="h-1.5 w-full bg-[#E7E7DE] dark:bg-[#2D3530] rounded-full overflow-hidden">
-                  <div className="h-full bg-[#244C3C] dark:bg-[#5E9A80] rounded-full" style={{ width: `${lvl.strength}%` }} />
+                <p className={`text-xs leading-relaxed ${active ? 'text-white/85' : 'text-app-secondary'}`}>
+                  {t(lvl.descAr, lvl.descEn)}
+                </p>
+                <div className={`h-1.5 w-full rounded-full overflow-hidden ${active ? 'bg-white/20' : 'bg-[#DFE5E2] dark:bg-[#22342D]'}`}>
+                  <div className={`h-full rounded-full ${active ? 'bg-[#DFBA72]' : 'bg-[#0F3D2E] dark:bg-[#49A582]'}`} style={{ width: `${lvl.strength}%` }} />
                 </div>
               </button>
             );

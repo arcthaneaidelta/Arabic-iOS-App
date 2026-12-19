@@ -73,7 +73,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/app/focus')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium hover:bg-[#1D3E31] transition-colors shadow-sakina cursor-pointer"
+            className="btn-sakina-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
           >
             <Timer className="w-4 h-4" />
             <span>{t('ابدأ جلسة تركيز', 'Start Focus Session')}</span>
@@ -141,7 +141,7 @@ export const DashboardPage: React.FC = () => {
       {/* Top Grid: Protection Status + Today's Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* A. Prominent Protection Status Card */}
-        <div className="lg:col-span-5 rounded-3xl bg-[#244C3C] text-[#FEFDF9] p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-sakina-lg relative overflow-hidden">
+        <div className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-[#0B1E17] via-[#0F3729] to-[#0B1C16] text-white p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-luxury border border-white/10 relative overflow-hidden">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs text-[#E9EEE6]/80">
@@ -270,8 +270,8 @@ export const DashboardPage: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => setRange(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg font-medium transition-colors cursor-pointer ${
-                    range === tab.id ? 'bg-[#244C3C] text-[#FEFDF9]' : 'text-app-secondary hover:text-app-primary'
+                  className={`px-3.5 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+                    range === tab.id ? 'bg-[#0F3D2E] text-white shadow-xs' : 'text-app-secondary hover:text-app-primary'
                   }`}
                 >
                   {t(tab.ar, tab.en)}
@@ -345,21 +345,21 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/focus')}
-              className="w-full py-2.5 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium hover:bg-[#1D3E31] transition-colors cursor-pointer"
+              className="btn-sakina-primary w-full py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
             >
               {t('ابدأ جلسة التركيز', 'Start Focus Session')}
             </button>
           </div>
 
-          <div className="rounded-3xl bg-[#E9DFCE]/55 dark:bg-[#2E2B25] border border-app p-6 space-y-3.5">
-            <div className="flex items-center gap-2 text-[#8A7042] dark:text-[#D5BC8B]">
+          <div className="rounded-3xl bg-[#0B1C16] text-white border border-white/10 shadow-luxury p-6 space-y-3.5">
+            <div className="flex items-center gap-2 text-[#DFBA72]">
               <Sparkles className="w-4 h-4" />
-              <span className="text-xs font-semibold">{t('رفيق سكينة', 'Sakina Companion')}</span>
+              <span className="text-xs font-bold">{t('رفيق سكينة', 'Sakina Companion')}</span>
             </div>
-            <h3 className="text-base font-semibold text-app-primary">
+            <h3 className="text-base font-bold text-white">
               {t('هل تحتاج إلى لحظة من الهدوء؟', 'Need a calm moment right now?')}
             </h3>
-            <p className="text-xs text-app-secondary leading-relaxed">
+            <p className="text-xs text-white/75 leading-relaxed">
               {t(
                 'تحدث مع رفيق سكينة أو جرّب تمرين التنفس السريع لمدة ٦٠ ثانية.',
                 'Talk with Sakina Companion or take a 60-second grounding breath.'
@@ -368,7 +368,7 @@ export const DashboardPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/companion')}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#244C3C] dark:text-[#E9EEE6] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#DFBA72] hover:underline cursor-pointer"
             >
               <span>{t('تحدث مع رفيق سكينة', 'Talk to Sakina Companion')}</span>
               {isRtl ? <ArrowLeft className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}

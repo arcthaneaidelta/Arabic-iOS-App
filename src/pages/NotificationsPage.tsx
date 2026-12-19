@@ -70,10 +70,10 @@ export const NotificationsPage: React.FC = () => {
             key={cat.id}
             type="button"
             onClick={() => setFilter(cat.id)}
-            className={`px-4 py-2 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+            className={`px-4 py-2 rounded-full text-xs font-bold border-2 transition-colors cursor-pointer ${
               filter === cat.id
-                ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]'
-                : 'bg-app-surface border-app text-app-secondary hover:border-[#244C3C]/35'
+                ? 'sakina-option-selected'
+                : 'bg-app-surface border-app text-app-primary hover:border-[#0F3D2E]/40'
             }`}
           >
             {t(cat.ar, cat.en)}

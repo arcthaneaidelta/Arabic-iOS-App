@@ -119,10 +119,10 @@ export const DistractionControlPage: React.FC = () => {
                         updateShortVideoPlatform(platform.id, { mode: m.id });
                         showToast(t(`تم ضبط ${platform.nameAr} على: ${m.ar}`, `${platform.name} set to: ${m.en}`));
                       }}
-                      className={`px-3 py-2 rounded-xl text-xs font-medium border text-start transition-colors cursor-pointer disabled:opacity-45 ${
+                      className={`px-3 py-2.5 rounded-xl text-xs font-bold border-2 text-start transition-colors cursor-pointer disabled:opacity-45 ${
                         selected
-                          ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]'
-                          : 'bg-app-main text-app-secondary border-app hover:border-[#244C3C]/35'
+                          ? 'sakina-option-selected'
+                          : 'bg-app-main text-app-primary border-app hover:border-[#0F3D2E]/40'
                       }`}
                     >
                       {t(m.ar, m.en)}

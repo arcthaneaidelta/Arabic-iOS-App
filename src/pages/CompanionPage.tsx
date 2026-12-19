@@ -235,45 +235,50 @@ export const CompanionPage: React.FC = () => {
       {/* FULL-SCREEN EMERGENCY PAUSE ("أحتاج إلى لحظة") */}
       {emergencyPause && (
         <div
-          className="fixed inset-0 z-[90] bg-[#F7F6F0] dark:bg-[#151917] flex flex-col items-center justify-center p-6 text-center"
+          className="fixed inset-0 z-[90] bg-[#081410] text-white flex flex-col items-center justify-center p-6 text-center overflow-hidden"
           role="dialog"
           aria-modal="true"
         >
+          <img
+            src="/images/sakina-sanctuary.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
+          />
           <button
             type="button"
             onClick={() => setEmergencyPause(false)}
-            className="absolute top-6 end-6 p-2.5 rounded-xl border border-app bg-app-surface text-app-secondary hover:text-app-primary cursor-pointer"
+            className="absolute top-6 end-6 z-20 p-2.5 rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 cursor-pointer"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="max-w-md w-full space-y-8">
+          <div className="relative z-10 max-w-md w-full space-y-8">
             <div className="space-y-2">
-              <Badge tone="sage">{t('توقف هادئ — ٦٠ ثانية', '60-Second Grounding Pause')}</Badge>
-              <h2 className="text-3xl font-semibold text-[#244C3C] dark:text-[#E9EEE6]">
+              <Badge tone="glass">{t('توقف هادئ — ٦٠ ثانية', '60-Second Grounding Pause')}</Badge>
+              <h2 className="text-3xl font-bold text-white">
                 {t('أنت بأمان. خذ نفسًا واحدًا فقط.', 'You are okay. Just take one slow breath.')}
               </h2>
             </div>
 
             {/* Breathing Circle */}
-            <div className="relative w-52 h-52 mx-auto flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full bg-[#244C3C]/12 dark:bg-[#3B735C]/25 animate-breathe" />
-              <div className="absolute inset-5 rounded-full bg-[#A8B6A0]/25 dark:bg-[#3B735C]/35 animate-breathe" />
-              <div className="relative z-10 w-32 h-32 rounded-full bg-[#244C3C] text-[#FEFDF9] flex flex-col items-center justify-center shadow-sakina-lg">
-                <span className="text-3xl font-semibold tabular-nums">{breathSeconds}</span>
-                <span className="text-[11px] text-[#E9EEE6]/85 mt-1">{breathPhase()}</span>
+            <div className="relative w-56 h-56 mx-auto flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full bg-[#3BB287]/15 animate-breathe" />
+              <div className="absolute inset-5 rounded-full bg-[#DFBA72]/18 animate-breathe" />
+              <div className="relative z-10 w-36 h-36 rounded-full bg-gradient-to-br from-[#164A37] to-[#0B251C] text-white border border-[#DFBA72]/40 flex flex-col items-center justify-center shadow-luxury">
+                <span className="text-4xl font-bold tabular-nums">{breathSeconds}</span>
+                <span className="text-xs text-[#DFBA72] font-semibold mt-1">{breathPhase()}</span>
               </div>
             </div>
 
-            <p className="text-sm text-app-secondary leading-relaxed">
+            <p className="text-sm text-white/80 leading-relaxed">
               {t(
                 'لاحظ ثلاثة أشياء هادئة حولك في الغرفة، وأرخِ كتفيك قليلًا. الرغبة العابرة تهدأ عندما نمنحها دقيقة من الصمت.',
                 'Notice three calm things in the room around you and let your shoulders drop. Passing urges soften when given one quiet minute.'
               )}
             </p>
 
-            {/* 3 Supportive Actions */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
               <button
                 type="button"
@@ -281,9 +286,9 @@ export const CompanionPage: React.FC = () => {
                   setEmergencyPause(false);
                   navigate('/app/focus');
                 }}
-                className="p-3.5 rounded-2xl bg-[#244C3C] text-[#FEFDF9] text-xs font-medium inline-flex flex-col items-center gap-1.5 cursor-pointer"
+                className="btn-sakina-light p-3.5 rounded-2xl text-xs font-bold inline-flex flex-col items-center gap-1.5 cursor-pointer"
               >
-                <Timer className="w-4 h-4 text-[#B69B68]" />
+                <Timer className="w-4 h-4 text-[#0F3D2E]" />
                 <span>{t('ابدأ جلسة تركيز', 'Start Focus Mode')}</span>
               </button>
               <button
@@ -292,17 +297,17 @@ export const CompanionPage: React.FC = () => {
                   setEmergencyPause(false);
                   navigate('/app/accountability');
                 }}
-                className="p-3.5 rounded-2xl bg-app-surface border border-app text-app-primary text-xs font-medium inline-flex flex-col items-center gap-1.5 cursor-pointer"
+                className="p-3.5 rounded-2xl bg-white/10 border border-white/15 text-white hover:bg-white/18 text-xs font-semibold inline-flex flex-col items-center gap-1.5 cursor-pointer"
               >
-                <HeartHandshake className="w-4 h-4 text-[#244C3C]" />
+                <HeartHandshake className="w-4 h-4 text-[#DFBA72]" />
                 <span>{t('تواصل مع شريكك', 'Check in w/ Partner')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setEmergencyPause(false)}
-                className="p-3.5 rounded-2xl bg-[#E9EEE6] dark:bg-[#25302A] text-[#244C3C] dark:text-[#E9EEE6] text-xs font-medium inline-flex flex-col items-center gap-1.5 cursor-pointer"
+                className="p-3.5 rounded-2xl bg-[#164A37] border border-[#3BB287]/35 text-white hover:bg-[#1B5B44] text-xs font-semibold inline-flex flex-col items-center gap-1.5 cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 text-[#DFBA72]" />
                 <span>{t('العودة للمحادثة', 'Return to Chat')}</span>
               </button>
             </div>

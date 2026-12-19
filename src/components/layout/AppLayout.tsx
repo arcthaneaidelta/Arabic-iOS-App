@@ -74,24 +74,24 @@ export const AppLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-app-main text-app-primary flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 bg-app-surface border-e border-app sticky top-0 h-screen">
-        <div className="px-6 py-6 flex items-center justify-between border-b border-app/70">
+      {/* Luxury Obsidian-Emerald Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 shrink-0 bg-[#0A1612] text-white border-e border-white/10 sticky top-0 h-screen">
+        <div className="px-6 py-6 flex items-center justify-between border-b border-white/10">
           <button type="button" onClick={() => navigate('/')} className="cursor-pointer">
-            <SakinaLogo />
+            <SakinaLogo light />
           </button>
         </div>
 
         {/* Role Switcher Pill */}
-        <div className="px-4 pt-4">
-          <div className="p-1 rounded-xl bg-app-main border border-app grid grid-cols-2 gap-1">
+        <div className="px-4 pt-5">
+          <div className="p-1 rounded-xl bg-white/8 border border-white/10 grid grid-cols-2 gap-1">
             <button
               type="button"
               onClick={() => state.role !== 'personal' && handleToggleRole()}
-              className={`py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 state.role === 'personal'
-                  ? 'bg-[#244C3C] text-[#FEFDF9] shadow-sm'
-                  : 'text-app-secondary hover:text-app-primary'
+                  ? 'bg-[#DFBA72] text-[#0A1612] shadow-sm'
+                  : 'text-white/70 hover:text-white'
               }`}
             >
               {t('شخصي', 'Personal')}
@@ -99,10 +99,10 @@ export const AppLayout: React.FC = () => {
             <button
               type="button"
               onClick={() => state.role !== 'parent' && handleToggleRole()}
-              className={`py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+              className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                 state.role === 'parent'
-                  ? 'bg-[#244C3C] text-[#FEFDF9] shadow-sm'
-                  : 'text-app-secondary hover:text-app-primary'
+                  ? 'bg-[#DFBA72] text-[#0A1612] shadow-sm'
+                  : 'text-white/70 hover:text-white'
               }`}
             >
               {t('ولي أمر', 'Parent')}
@@ -119,10 +119,10 @@ export const AppLayout: React.FC = () => {
                 key={item.path}
                 to={item.path}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                     isActive
-                      ? 'bg-[#E9EEE6] text-[#244C3C] dark:bg-[#25302A] dark:text-[#E9EEE6]'
-                      : 'text-app-secondary hover:bg-app-main hover:text-app-primary'
+                      ? 'bg-[#174A38] text-white shadow-sm border border-[#3BB287]/25'
+                      : 'text-white/70 hover:bg-white/6 hover:text-white'
                   }`
                 }
               >
@@ -134,11 +134,11 @@ export const AppLayout: React.FC = () => {
         </nav>
 
         {/* Back to Public Website */}
-        <div className="p-4 border-t border-app/70">
+        <div className="p-4 border-t border-white/10">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-xs font-medium text-app-secondary hover:text-[#244C3C] hover:border-[#244C3C]/30 transition-colors cursor-pointer"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/6 border border-white/10 text-xs font-semibold text-white/80 hover:text-white hover:bg-white/12 transition-colors cursor-pointer"
           >
             <span>{t('العودة للموقع العام', 'Public Website')}</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -148,8 +148,8 @@ export const AppLayout: React.FC = () => {
 
       {/* Main Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-[#F7F6F0]/90 dark:bg-[#151917]/90 backdrop-blur-md border-b border-app px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
+        {/* Crisp Top Header */}
+        <header className="sticky top-0 z-30 bg-app-surface/92 backdrop-blur-md border-b border-app px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="lg:hidden">
               <button type="button" onClick={() => navigate('/app/dashboard')} className="cursor-pointer">
@@ -157,7 +157,7 @@ export const AppLayout: React.FC = () => {
               </button>
             </div>
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold text-app-primary truncate">{pageTitle}</h1>
+              <h1 className="text-base sm:text-lg font-bold text-app-primary truncate">{pageTitle}</h1>
               <p className="text-[11px] text-app-muted hidden sm:block">
                 {state.role === 'parent'
                   ? t('وضع ولي الأمر — إدارة حماية العائلة', 'Parent Mode — Family Safety Workspace')
@@ -167,54 +167,51 @@ export const AppLayout: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Language switch */}
             <button
               type="button"
               onClick={toggleLanguage}
-              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-app bg-app-surface text-xs font-medium text-app-secondary hover:text-app-primary transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-app bg-app-main text-xs font-semibold text-app-primary hover:border-[#0F3D2E]/40 transition-colors cursor-pointer"
               aria-label="Switch language"
             >
-              <Globe className="w-3.5 h-3.5" />
+              <Globe className="w-3.5 h-3.5 text-[#0F3D2E] dark:text-[#74B49B]" />
               <span className="hidden sm:inline">{state.language === 'ar' ? 'EN' : 'عربي'}</span>
             </button>
 
-            {/* Notifications */}
             <button
               type="button"
               onClick={() => navigate('/app/notifications')}
-              className="relative p-2 rounded-xl border border-app bg-app-surface text-app-secondary hover:text-[#244C3C] transition-colors cursor-pointer"
+              className="relative p-2.5 rounded-xl border border-app bg-app-main text-app-primary hover:border-[#0F3D2E]/40 transition-colors cursor-pointer"
               aria-label={t('الإشعارات', 'Notifications')}
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B96B62] text-[#FEFDF9] text-[10px] font-semibold flex items-center justify-center">
+                <span className="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C2413B] text-white text-[10px] font-bold flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
             </button>
 
-            {/* Profile Menu */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((v) => !v)}
-                className="flex items-center gap-2 ps-1.5 pe-2.5 py-1.5 rounded-xl border border-app bg-app-surface hover:border-[#244C3C]/40 transition-colors cursor-pointer"
+                className="flex items-center gap-2 ps-1.5 pe-3 py-1.5 rounded-xl border border-app bg-app-main hover:border-[#0F3D2E]/40 transition-colors cursor-pointer"
               >
-                <span className="w-7 h-7 rounded-lg bg-[#244C3C] text-[#FEFDF9] text-xs font-semibold flex items-center justify-center">
+                <span className="w-7 h-7 rounded-lg bg-[#0F3D2E] text-white text-xs font-bold flex items-center justify-center">
                   أح
                 </span>
-                <span className="hidden sm:inline text-xs font-medium text-app-primary">
+                <span className="hidden sm:inline text-xs font-semibold text-app-primary">
                   {t(state.userNameAr, state.userNameEn)}
                 </span>
               </button>
 
               {profileMenuOpen && (
                 <div
-                  className="absolute end-0 mt-2 w-56 rounded-2xl bg-app-surface border border-app shadow-sakina-lg p-2 z-50 space-y-1"
+                  className="absolute end-0 mt-2 w-56 rounded-2xl bg-app-surface border border-app shadow-luxury p-2 z-50 space-y-1"
                   onMouseLeave={() => setProfileMenuOpen(false)}
                 >
-                  <div className="px-3 py-2 border-b border-app/60">
-                    <p className="text-sm font-semibold text-app-primary">{t(state.userNameAr, state.userNameEn)}</p>
+                  <div className="px-3 py-2 border-b border-app">
+                    <p className="text-sm font-bold text-app-primary">{t(state.userNameAr, state.userNameEn)}</p>
                     <p className="text-xs text-app-muted">{state.userEmail}</p>
                   </div>
                   <button
@@ -223,9 +220,9 @@ export const AppLayout: React.FC = () => {
                       setProfileMenuOpen(false);
                       handleToggleRole();
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-app-primary hover:bg-app-main cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-app-primary hover:bg-app-subtle cursor-pointer"
                   >
-                    <User className="w-3.5 h-3.5 text-[#244C3C]" />
+                    <User className="w-3.5 h-3.5 text-[#0F3D2E] dark:text-[#74B49B]" />
                     <span>
                       {state.role === 'personal'
                         ? t('التبديل إلى وضع ولي الأمر', 'Switch to Parent Mode')
@@ -238,9 +235,9 @@ export const AppLayout: React.FC = () => {
                       setProfileMenuOpen(false);
                       navigate('/app/settings');
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-app-primary hover:bg-app-main cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-app-primary hover:bg-app-subtle cursor-pointer"
                   >
-                    <Settings className="w-3.5 h-3.5 text-[#536B55]" />
+                    <Settings className="w-3.5 h-3.5 text-[#0F3D2E] dark:text-[#74B49B]" />
                     <span>{t('الإعدادات والتخصيص', 'Settings')}</span>
                   </button>
                   <button
@@ -260,26 +257,26 @@ export const AppLayout: React.FC = () => {
           </div>
         </header>
 
-        {/* Main Workspace */}
+        {/* Workspace */}
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-28 lg:pb-10 max-w-6xl w-full mx-auto">
           <Outlet />
         </main>
       </div>
 
-      {/* Persistent non-obstructive AI Companion FAB on Mobile (hidden on companion screen itself) */}
+      {/* Persistent Mobile Companion Pill */}
       {!location.pathname.startsWith('/app/companion') && (
         <button
           type="button"
           onClick={() => navigate('/app/companion')}
           aria-label={t('رفيق سكينة', 'Sakina Companion')}
-          className="lg:hidden fixed bottom-20 end-4 z-30 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#244C3C] text-[#FEFDF9] text-xs font-medium shadow-sakina-lg border border-white/15 cursor-pointer"
+          className="lg:hidden fixed bottom-20 end-4 z-30 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0A1612] text-white text-xs font-semibold shadow-luxury border border-white/15 cursor-pointer"
         >
-          <Sparkles className="w-3.5 h-3.5 text-[#B69B68]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#DFBA72]" />
           <span>{t('رفيق سكينة', 'Companion')}</span>
         </button>
       )}
 
-      {/* Mobile Native-Inspired Bottom Navigation */}
+      {/* Mobile Bottom Nav */}
       <nav
         className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-app-surface/95 backdrop-blur-md border-t border-app px-2 pt-2 pb-safe"
         aria-label="Mobile navigation"
@@ -292,8 +289,10 @@ export const AppLayout: React.FC = () => {
                 key={tab.path}
                 to={tab.path}
                 className={({ isActive }) =>
-                  `flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-medium transition-colors ${
-                    isActive ? 'text-[#244C3C] dark:text-[#A8B6A0]' : 'text-app-muted'
+                  `flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-semibold transition-colors ${
+                    isActive
+                      ? 'text-[#0F3D2E] dark:text-[#74B49B] bg-app-subtle'
+                      : 'text-app-muted'
                   }`
                 }
               >
@@ -305,7 +304,7 @@ export const AppLayout: React.FC = () => {
           <button
             type="button"
             onClick={() => setMoreSheetOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-medium text-app-muted hover:text-app-primary cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-semibold text-app-muted hover:text-app-primary cursor-pointer"
           >
             <MoreHorizontal className="w-5 h-5" />
             <span>{t('المزيد', 'More')}</span>
@@ -313,10 +312,10 @@ export const AppLayout: React.FC = () => {
         </div>
       </nav>
 
-      {/* Mobile "More" Bottom Sheet */}
+      {/* Mobile More Bottom Sheet */}
       {moreSheetOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 bg-[#1A211D]/45 flex items-end"
+          className="lg:hidden fixed inset-0 z-50 bg-[#07100D]/60 backdrop-blur-xs flex items-end"
           onClick={() => setMoreSheetOpen(false)}
         >
           <div
@@ -324,7 +323,7 @@ export const AppLayout: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold text-app-primary">{t('المزيد من سكينة', 'More in Sakina')}</h3>
+              <h3 className="text-base font-bold text-app-primary">{t('المزيد من سكينة', 'More in Sakina')}</h3>
               <button
                 type="button"
                 onClick={() => setMoreSheetOpen(false)}
@@ -334,13 +333,12 @@ export const AppLayout: React.FC = () => {
               </button>
             </div>
 
-            {/* Role switch in sheet */}
             <div className="p-1 rounded-xl bg-app-main border border-app grid grid-cols-2 gap-1">
               <button
                 type="button"
                 onClick={() => state.role !== 'personal' && handleToggleRole()}
-                className={`py-2 rounded-lg text-xs font-medium ${
-                  state.role === 'personal' ? 'bg-[#244C3C] text-[#FEFDF9]' : 'text-app-secondary'
+                className={`py-2 rounded-lg text-xs font-semibold ${
+                  state.role === 'personal' ? 'bg-[#0F3D2E] text-white' : 'text-app-secondary'
                 }`}
               >
                 {t('الوضع الشخصي', 'Personal Mode')}
@@ -348,8 +346,8 @@ export const AppLayout: React.FC = () => {
               <button
                 type="button"
                 onClick={() => state.role !== 'parent' && handleToggleRole()}
-                className={`py-2 rounded-lg text-xs font-medium ${
-                  state.role === 'parent' ? 'bg-[#244C3C] text-[#FEFDF9]' : 'text-app-secondary'
+                className={`py-2 rounded-lg text-xs font-semibold ${
+                  state.role === 'parent' ? 'bg-[#0F3D2E] text-white' : 'text-app-secondary'
                 }`}
               >
                 {t('وضع ولي الأمر', 'Parent Mode')}
@@ -367,9 +365,9 @@ export const AppLayout: React.FC = () => {
                       setMoreSheetOpen(false);
                       navigate(item.path);
                     }}
-                    className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-app-main border border-app text-start text-sm font-medium text-app-primary"
+                    className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-app-main border border-app text-start text-sm font-semibold text-app-primary"
                   >
-                    <Icon className="w-4 h-4 text-[#244C3C] dark:text-[#A8B6A0] shrink-0" />
+                    <Icon className="w-4 h-4 text-[#0F3D2E] dark:text-[#74B49B] shrink-0" />
                     <span className="truncate">{t(item.ar, item.en)}</span>
                   </button>
                 );
@@ -382,7 +380,7 @@ export const AppLayout: React.FC = () => {
                 setMoreSheetOpen(false);
                 navigate('/');
               }}
-              className="w-full py-3 rounded-xl border border-app text-xs font-medium text-app-secondary"
+              className="w-full py-3 rounded-xl border border-app text-xs font-semibold text-app-secondary"
             >
               {t('العودة إلى الموقع العام', 'Return to Public Website')}
             </button>

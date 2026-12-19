@@ -21,9 +21,10 @@ import {
   Mail,
   Sparkles,
   Smartphone,
+  Zap,
 } from 'lucide-react';
 import { useSakina } from '../context/SakinaContext';
-import { SakinaLogo, Badge, Modal, formatMinutes } from '../components/ui/SakinaPrimitives';
+import { SakinaLogo, Badge, Modal, Switch, formatMinutes } from '../components/ui/SakinaPrimitives';
 import { InteractiveProductPreview, LandingAICompanionSection } from '../components/landing/LandingInteractive';
 
 export const LandingPage: React.FC = () => {
@@ -35,6 +36,9 @@ export const LandingPage: React.FC = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [heroShieldOn, setHeroShieldOn] = useState(true);
+  const [heroBlockedCount, setHeroBlockedCount] = useState(7);
+  const [heroLastAlert, setHeroLastAlert] = useState<string | null>(null);
   const [selectedFamilyId, setSelectedFamilyId] = useState(state.familyMembers[1]?.id || 'layan');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [featureModal, setFeatureModal] = useState<null | {
@@ -53,7 +57,7 @@ export const LandingPage: React.FC = () => {
   const heroRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -63,10 +67,16 @@ export const LandingPage: React.FC = () => {
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width - 0.5;
     const relY = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: relY * -6, y: relX * 8 });
+    setTilt({ x: relY * -5, y: relX * 7 });
   };
 
   const resetTilt = () => setTilt({ x: 0, y: 0 });
+
+  const triggerHeroBlock = () => {
+    setHeroBlockedCount((c) => c + 1);
+    setHeroLastAlert('example-adult.test');
+    window.setTimeout(() => setHeroLastAlert(null), 2600);
+  };
 
   const openApp = (skipOnboarding = false) => {
     if (skipOnboarding || state.onboardingCompleted) {
@@ -165,39 +175,45 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-app-main text-app-primary">
-      {/* Sticky Navigation */}
+      {/* Luxury Adaptive Sticky Navbar */}
       <header
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
           scrolled
-            ? 'bg-[#F7F6F0]/95 dark:bg-[#151917]/95 backdrop-blur-md border-b border-app py-3 shadow-sakina'
-            : 'bg-transparent py-5'
+            ? 'bg-app-surface/94 backdrop-blur-xl border-b border-app py-3 shadow-sakina'
+            : 'bg-gradient-to-b from-[#07110D]/80 to-transparent py-5'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <button type="button" onClick={() => scrollToSection('hero')} className="cursor-pointer">
-            <SakinaLogo />
+            <SakinaLogo light={!scrolled} />
           </button>
 
-          {/* Center links */}
           <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="text-sm font-medium text-app-secondary hover:text-[#244C3C] dark:hover:text-[#E9EEE6] transition-colors cursor-pointer"
+                className={`text-sm font-semibold transition-colors cursor-pointer ${
+                  scrolled
+                    ? 'text-app-secondary hover:text-[#0F3D2E] dark:hover:text-white'
+                    : 'text-white/85 hover:text-white'
+                }`}
               >
                 {t(item.ar, item.en)}
               </button>
             ))}
           </nav>
 
-          {/* Right actions */}
           <div className="hidden md:flex items-center gap-2.5">
             <button
               type="button"
               onClick={toggleLanguage}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-app-secondary hover:bg-app-subtle transition-colors cursor-pointer"
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                scrolled
+                  ? 'text-app-primary hover:bg-app-subtle'
+                  : 'text-white/90 hover:bg-white/12 border border-white/15'
+              }`}
               aria-label="Switch language"
             >
               <Globe className="w-3.5 h-3.5" />
@@ -206,25 +222,30 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => openApp(true)}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-app-primary hover:bg-app-subtle transition-colors cursor-pointer"
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                scrolled
+                  ? 'text-app-primary hover:bg-app-subtle'
+                  : 'text-white hover:bg-white/12'
+              }`}
             >
               {t('تسجيل الدخول', 'Sign In')}
             </button>
             <button
               type="button"
               onClick={() => openApp(false)}
-              className="px-4 py-2.5 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium hover:bg-[#1D3E31] transition-colors shadow-sakina cursor-pointer"
+              className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                scrolled ? 'btn-sakina-primary' : 'btn-sakina-light'
+              }`}
             >
               {t('تجربة التطبيق', 'Try the App')}
             </button>
           </div>
 
-          {/* Mobile controls */}
           <div className="flex md:hidden items-center gap-2">
             <button
               type="button"
               onClick={toggleLanguage}
-              className="p-2 rounded-xl text-app-secondary hover:bg-app-subtle"
+              className={`p-2 rounded-xl ${scrolled ? 'text-app-primary' : 'text-white'}`}
               aria-label="Switch language"
             >
               <Globe className="w-4 h-4" />
@@ -232,7 +253,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="p-2 rounded-xl text-app-primary hover:bg-app-subtle"
+              className={`p-2 rounded-xl ${scrolled ? 'text-app-primary' : 'text-white'}`}
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -242,13 +263,13 @@ export const LandingPage: React.FC = () => {
 
         {/* Mobile drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden bg-app-surface border-b border-app px-5 py-5 space-y-3 shadow-sakina-lg">
+          <div className="md:hidden bg-app-surface border-b border-app px-5 py-5 space-y-3 shadow-luxury">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="block w-full text-start py-2 text-base font-medium text-app-primary"
+                className="block w-full text-start py-2 text-base font-semibold text-app-primary"
               >
                 {t(item.ar, item.en)}
               </button>
@@ -257,14 +278,14 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openApp(false)}
-                className="w-full py-3 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium"
+                className="btn-sakina-primary w-full py-3 rounded-xl text-sm font-bold"
               >
                 {t('تجربة التطبيق', 'Try the App')}
               </button>
               <button
                 type="button"
                 onClick={() => openApp(true)}
-                className="w-full py-2.5 rounded-xl border border-app text-sm font-medium text-app-primary"
+                className="w-full py-2.5 rounded-xl border border-app text-sm font-semibold text-app-primary"
               >
                 {t('تسجيل الدخول', 'Sign In')}
               </button>
@@ -273,95 +294,69 @@ export const LandingPage: React.FC = () => {
         )}
       </header>
 
-      {/* CINEMATIC HERO SECTION */}
+      {/* CINEMATIC FULL-BLEED ARCHITECTURAL HERO */}
       <section
         id="hero"
         ref={heroRef}
         onMouseMove={handleHeroMouseMove}
         onMouseLeave={resetTilt}
-        className="relative min-h-[92vh] pt-28 pb-20 md:pt-36 md:pb-24 overflow-hidden flex items-center"
+        className="relative min-h-[96vh] pt-28 pb-20 md:pt-36 md:pb-24 overflow-hidden flex items-center bg-[#08130F] text-white"
       >
-        {/* Layered Serene Morning Landscape Background (Lightweight CSS + SVG) */}
+        {/* Full-bleed bespoke architectural sanctuary photography with live slow motion */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-          {/* Warm morning sky gradient */}
+          <img
+            src="/images/sakina-hero.jpg"
+            alt=""
+            className="animate-ken-burns w-full h-full object-cover object-center opacity-80"
+          />
+          {/* Rich editorial obsidian-emerald contrast vignette */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                state.theme === 'dark'
-                  ? 'linear-gradient(165deg, #151B18 0%, #1C2621 48%, #151917 100%)'
-                  : 'linear-gradient(165deg, #F7F6F0 0%, #EFECE1 46%, #E9EEE6 100%)',
+                'linear-gradient(110deg, rgba(6,16,13,0.92) 0%, rgba(9,24,19,0.68) 48%, rgba(6,16,13,0.86) 100%)',
             }}
           />
-          {/* Soft morning sun glow */}
           <div
-            className="animate-sunlight absolute -top-24 ltr:right-[10%] rtl:left-[10%] w-[520px] h-[520px] rounded-full"
+            className="absolute inset-0"
             style={{
               background:
-                state.theme === 'dark'
-                  ? 'radial-gradient(circle, rgba(182,155,104,0.16) 0%, rgba(36,76,60,0.08) 45%, transparent 72%)'
-                  : 'radial-gradient(circle, rgba(233,223,206,0.95) 0%, rgba(182,155,104,0.22) 42%, transparent 72%)',
+                'linear-gradient(180deg, rgba(6,16,13,0.45) 0%, transparent 32%, transparent 72%, rgba(6,16,13,0.94) 100%)',
             }}
           />
-          {/* Drifting sage mist layer */}
+          {/* Subtle animated golden morning light sheen */}
           <div
-            className="animate-drift-slow absolute top-1/3 ltr:left-[-8%] rtl:right-[-8%] w-[580px] h-[360px] rounded-full opacity-50"
+            className="animate-shimmer-beam absolute -top-24 ltr:right-[14%] rtl:left-[14%] w-[560px] h-[560px] rounded-full"
             style={{
               background:
-                state.theme === 'dark'
-                  ? 'radial-gradient(ellipse, rgba(59,115,92,0.16) 0%, transparent 70%)'
-                  : 'radial-gradient(ellipse, rgba(168,182,160,0.3) 0%, transparent 70%)',
+                'radial-gradient(circle, rgba(223,186,114,0.22) 0%, rgba(25,95,70,0.14) 42%, transparent 72%)',
             }}
           />
-          {/* Distant architectural & organic horizon silhouettes */}
-          <svg
-            className="animate-drift-reverse absolute bottom-0 inset-x-0 w-full h-[260px] md:h-[340px] opacity-40 dark:opacity-20"
-            viewBox="0 0 1440 340"
-            preserveAspectRatio="none"
-            fill="none"
-          >
-            <path
-              d="M0 240C180 185 360 175 560 215C760 255 980 160 1200 180C1320 190 1390 210 1440 225V340H0V240Z"
-              fill="#A8B6A0"
-              fillOpacity="0.35"
-            />
-            <path
-              d="M0 280C240 230 460 255 720 235C980 215 1180 255 1440 215V340H0V280Z"
-              fill="#244C3C"
-              fillOpacity="0.09"
-            />
-            {/* Minimal serene architectural arches on the distant horizon */}
-            <g opacity="0.22" stroke="#244C3C" strokeWidth="1.2">
-              <path d="M180 255V205C180 191 191 180 205 180C219 180 230 191 230 205V255" />
-              <path d="M242 255V205C242 191 253 180 267 180C281 180 292 191 292 205V255" />
-              <path d="M1140 245V198C1140 185 1150 175 1163 175C1176 175 1186 185 1186 198V245" />
-            </g>
-          </svg>
         </div>
 
-        {/* Hero Foreground Content */}
+        {/* Hero Foreground */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Editorial Copy */}
+            {/* Flagship Editorial Copy */}
             <motion.div
-              initial={{ opacity: 0, y: prefersReduced ? 0 : 18 }}
+              initial={{ opacity: 0, y: prefersReduced ? 0 : 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-7 space-y-6"
             >
-              <Badge tone="sage">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{t('منظومة الصحة الرقمية وحماية العائلة', 'Digital Wellbeing & Family Protection')}</span>
+              <Badge tone="glass">
+                <Sparkles className="w-3.5 h-3.5 text-[#DFBA72]" />
+                <span>{t('منظومة الصحة الرقمية وحماية العائلة لـ iOS و Android', 'Arabic-First Digital Wellbeing for iOS & Android')}</span>
               </Badge>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.4rem] font-semibold text-app-primary leading-[1.2] tracking-tight">
-                {t('عالمك الرقمي، أكثر أمانًا وطمأنينة.', 'Your digital world, safer and calmer.')}
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-white leading-[1.15] tracking-tight">
+                {t('عالمك الرقمي، أكثر أمانًا وطمأنينة.', 'Your digital world, calmer and protected.')}
               </h1>
 
-              <p className="text-base sm:text-lg text-app-secondary leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg text-white/80 leading-relaxed max-w-xl">
                 {t(
-                  'مع سكينة، خذ خطوة نحو إنترنت أكثر أمانًا لك ولعائلتك. حماية ذكية، عادات رقمية أفضل، ودعم في اللحظات التي تحتاج فيها إليه.',
-                  'With Sakina, take a calm step toward a safer internet for yourself and your family. Intelligent protection, mindful habits, and support when it matters most.'
+                  'مع سكينة، خذ خطوة نحو إنترنت أكثر أمانًا لك ولعائلتك. حماية ذكية، تقييد للمحتوى القصير، عادات رقمية أهدأ، ودعم إنساني في اللحظات التي تحتاج فيها إليه.',
+                  'Take a calm step toward a safer internet for yourself and your family. Intelligent filtering, short-form boundaries, deep focus, and empathetic support.'
                 )}
               </p>
 
@@ -369,135 +364,165 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openApp(false)}
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#244C3C] text-[#FEFDF9] text-sm sm:text-base font-medium hover:bg-[#1D3E31] active:scale-[0.99] transition-all shadow-sakina-lg cursor-pointer"
+                  className="btn-sakina-light inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl text-sm sm:text-base font-bold cursor-pointer"
                 >
-                  <span>{t('ابدأ رحلتك', 'Begin Your Journey')}</span>
+                  <span>{t('ابدأ رحلتك الآن', 'Begin Your Journey')}</span>
                   {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollToSection('how-it-works')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-app-surface/90 border border-app text-app-primary text-sm sm:text-base font-medium hover:border-[#244C3C]/40 transition-all cursor-pointer"
+                  onClick={() => scrollToSection('preview')}
+                  className="inline-flex items-center gap-2 px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/16 border border-white/20 backdrop-blur-md text-white text-sm sm:text-base font-semibold transition-all cursor-pointer"
                 >
-                  <span>{t('اكتشف كيف تعمل سكينة', 'See How Sakina Works')}</span>
+                  <span>{t('جرّب التطبيق حيًا', 'Live Interactive Demo')}</span>
                 </button>
               </div>
 
-              <p className="text-xs sm:text-sm text-[#536B55] dark:text-[#A8B6A0] pt-1 font-medium">
-                {t(
-                  'حماية أذكى. استخدام أكثر وعيًا. راحة بال أكبر.',
-                  'Smarter protection. More mindful usage. Greater peace of mind.'
-                )}
-              </p>
+              {/* Luxury Trust Strip */}
+              <div className="pt-4 flex flex-wrap items-center gap-x-7 gap-y-2 text-xs sm:text-sm text-white/75">
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#4ADE80]" />
+                  {t('حماية ذكية بـ ٣ مستويات', '3-Tier Smart Protection')}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#DFBA72]" />
+                  {t('تقييد Reels و Shorts', 'Reels & Shorts Control')}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#63B898]" />
+                  {t('عربي أولًا + English', 'Arabic-First + English')}
+                </span>
+              </div>
             </motion.div>
 
-            {/* Foreground Smartphone Composition with Subtle Desktop Perspective */}
+            {/* LIVE INTERACTIVE TITANIUM DEVICE RIGHT IN THE HERO */}
             <motion.div
-              initial={{ opacity: 0, y: prefersReduced ? 0 : 24 }}
+              initial={{ opacity: 0, y: prefersReduced ? 0 : 28 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.75, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-5 flex justify-center"
             >
               <div
                 style={{
-                  transform: `perspective(1100px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                  transform: `perspective(1200px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
                   transition: 'transform 220ms ease-out',
                 }}
-                className="relative w-full max-w-[320px] animate-float-gentle"
+                className="relative w-full max-w-[332px] animate-float-gentle"
               >
-                {/* Subtle floating status pill */}
-                <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-app-surface/95 border border-app shadow-sakina-lg absolute -top-4 ltr:-left-8 rtl:-right-8 z-20">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#244C3C]" />
-                  <span className="text-xs font-medium text-app-primary">
-                    {t('الحماية نشطة الآن', 'Protection Active')}
+                {/* Floating Glass Telemetry Badge 1 */}
+                <div className="hidden sm:flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#0D1E18]/90 backdrop-blur-xl border border-white/15 shadow-luxury absolute -top-5 ltr:-left-10 rtl:-right-10 z-20">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#4ADE80] animate-pulse" />
+                  <span className="text-xs font-bold text-white">
+                    {heroShieldOn ? t('درع سكينة نشط', 'Sakina Shield Live') : t('الحماية متوقفة', 'Shield Paused')}
                   </span>
                 </div>
 
-                {/* Device frame */}
-                <div className="rounded-[40px] bg-[#222825] p-3 shadow-sakina-lg border border-[#3B443E]">
-                  <div className="w-24 h-5 bg-[#151917] rounded-full mx-auto mb-2.5" />
-                  <div className="rounded-[30px] bg-[#F7F6F0] dark:bg-[#171C19] p-4 space-y-3.5">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-[11px] text-[#858A83]">{t('مساء الخير، أحمد', 'Good evening, Ahmad')}</p>
-                        <p className="text-sm font-semibold text-[#292F2B] dark:text-[#F2F1EC]">
-                          {t('مساحتك هادئة وآمنة', 'Your space is calm')}
-                        </p>
-                      </div>
-                      <div className="w-8 h-8 rounded-xl bg-[#244C3C] text-[#FEFDF9] flex items-center justify-center">
-                        <ShieldCheck className="w-4 h-4" />
-                      </div>
+                {/* Floating Glass Telemetry Badge 2 */}
+                <div className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white text-[#0B1914] shadow-luxury absolute bottom-10 ltr:-right-8 rtl:-left-8 z-20">
+                  <Timer className="w-4 h-4 text-[#0F3D2E]" />
+                  <span className="text-xs font-bold">{t('٧٠ دقيقة تركيز اليوم', '70m Focus Today')}</span>
+                </div>
+
+                {/* Titanium Frame */}
+                <div className="rounded-[44px] bg-gradient-to-b from-[#394540] via-[#1C2420] to-[#0C1210] p-[10px] shadow-luxury border border-white/20">
+                  <div className="rounded-[35px] bg-[#0B1612] p-4 space-y-3.5 text-white relative overflow-hidden">
+                    <div className="w-24 h-5 bg-black rounded-full mx-auto flex items-center justify-end px-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80]" />
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-[#244C3C] text-[#FEFDF9] space-y-2">
-                      <div className="flex items-center justify-between text-[11px] text-[#E9EEE6]/80">
-                        <span>{t('درع سكينة النشط', 'Active Sakina Shield')}</span>
-                        <span className="text-[#B69B68] font-medium">{t('مُعزّز', 'Enhanced')}</span>
+                    {/* Live Blocked Alert Toast inside phone */}
+                    {heroLastAlert && (
+                      <div className="px-3 py-2 rounded-xl bg-[#1A4A38] border border-[#4ADE80]/30 text-[11px] flex items-center justify-between">
+                        <span className="font-semibold text-[#9CE0C4]">{t('تم الحجب تلقائيًا', 'Blocked')}</span>
+                        <span className="text-white/90 font-mono text-[10px]" dir="ltr">{heroLastAlert}</span>
                       </div>
-                      <p className="text-2xl font-semibold tabular-nums">98%</p>
-                      <p className="text-[11px] text-[#E9EEE6]/80">
-                        {t('توازن رقمي أهدأ مقارنة بالأسبوع الماضي', 'Calmer digital balance vs. last week')}
-                      </p>
+                    )}
+
+                    <div className="flex items-center justify-between pt-1">
+                      <div>
+                        <p className="text-[11px] text-white/60">{t('أهلًا بك، أحمد', 'Welcome, Ahmad')}</p>
+                        <p className="text-sm font-bold text-white">{t('مساحتك الرقمية هادئة', 'Your space is serene')}</p>
+                      </div>
+                      <Switch checked={heroShieldOn} onChange={setHeroShieldOn} ariaLabel="Hero live shield toggle" />
+                    </div>
+
+                    {/* Live Shield Status Card */}
+                    <div className="p-4 rounded-2xl bg-gradient-to-br from-[#164A37] to-[#0C2B20] border border-white/12 space-y-2.5">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-[#9CE0C4] font-semibold">{t('مستوى الحماية', 'Shield Tier')}</span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#DFBA72] text-[#0B1914] font-bold text-[10px]">
+                          {t('مُعزّز', 'Enhanced')}
+                        </span>
+                      </div>
+                      <div className="flex items-end justify-between">
+                        <div>
+                          <p className="text-3xl font-bold tabular-nums">{heroShieldOn ? '98%' : '0%'}</p>
+                          <p className="text-[10px] text-white/70 mt-0.5">
+                            {t('توازن رقمي أهدأ هذا الأسبوع', 'Calmer balance this week')}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={triggerHeroBlock}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[10px] font-bold text-white transition-colors cursor-pointer"
+                        >
+                          <Zap className="w-3 h-3 text-[#DFBA72]" />
+                          {t('جرّب الحجب', 'Test')}
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2.5">
-                      <div className="p-3 rounded-xl bg-[#FEFDF9] dark:bg-[#1E2521] border border-[#E7E7DE] dark:border-[#2D3530]">
-                        <p className="text-[10px] text-[#858A83]">{t('وقت التركيز', 'Focus Time')}</p>
-                        <p className="text-sm font-semibold text-[#244C3C] dark:text-[#A8B6A0] mt-0.5">
-                          {t('٧٠ دقيقة', '70 mins')}
-                        </p>
+                      <div className="p-3 rounded-2xl bg-white/6 border border-white/10">
+                        <p className="text-[10px] text-white/60">{t('محاولات محجوبة', 'Blocked Today')}</p>
+                        <p className="text-base font-bold text-white tabular-nums mt-0.5">{heroBlockedCount}</p>
                       </div>
-                      <div className="p-3 rounded-xl bg-[#FEFDF9] dark:bg-[#1E2521] border border-[#E7E7DE] dark:border-[#2D3530]">
-                        <p className="text-[10px] text-[#858A83]">{t('محاولات محجوبة', 'Blocked Today')}</p>
-                        <p className="text-sm font-semibold text-[#292F2B] dark:text-[#F2F1EC] mt-0.5">7</p>
+                      <div className="p-3 rounded-2xl bg-white/6 border border-white/10">
+                        <p className="text-[10px] text-white/60">{t('أفراد العائلة', 'Family Safe')}</p>
+                        <p className="text-base font-bold text-[#9CE0C4] mt-0.5">4 / 4</p>
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-[#E9EEE6] dark:bg-[#25302A] flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-[#244C3C] dark:text-[#A8B6A0]" />
-                        <span className="text-xs font-medium text-[#244C3C] dark:text-[#E9EEE6]">
-                          {t('العائلة بأمان (٤ أفراد)', 'Family protected (4)')}
-                        </span>
-                      </div>
-                      <CheckCircle2 className="w-4 h-4 text-[#244C3C] dark:text-[#A8B6A0]" />
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openApp(false)}
+                      className="w-full py-2.5 rounded-xl bg-white text-[#0B1914] text-xs font-bold hover:bg-[#EAF3EE] transition-colors cursor-pointer"
+                    >
+                      {t('افتح النموذج الكامل', 'Open Full Interactive App')}
+                    </button>
                   </div>
                 </div>
               </div>
             </motion.div>
           </div>
 
-          {/* Scroll indicator */}
-          <div className="mt-12 flex justify-center">
+          <div className="mt-14 flex justify-center">
             <button
               type="button"
               onClick={() => scrollToSection('preview')}
-              className="inline-flex flex-col items-center gap-1.5 text-xs text-app-muted hover:text-[#244C3C] transition-colors cursor-pointer"
+              className="inline-flex flex-col items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white transition-colors cursor-pointer"
             >
-              <span>{t('استكشف التجربة', 'Scroll to explore')}</span>
+              <span>{t('استكشف التجربة التفاعلية', 'Explore live preview')}</span>
               <ChevronDown className="w-4 h-4 animate-bounce" />
             </button>
           </div>
         </div>
       </section>
 
-      {/* INTERACTIVE PRODUCT PREVIEW */}
-      <div id="preview" className="border-t border-app/60">
+      {/* LIVE INTERACTIVE STUDIO */}
+      <div id="preview">
         <InteractiveProductPreview onLaunchApp={() => openApp(false)} />
       </div>
 
       {/* PROBLEM & MISSION SECTION */}
-      <section className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 bg-app-surface border-y border-app">
+      <section className="py-24 px-4 sm:px-6 lg:px-8 bg-app-surface border-y border-app">
         <div className="max-w-7xl mx-auto">
           <div className="max-w-3xl mb-14">
-            <Badge tone="sand" className="mb-4">
-              {t('لماذا سكينة؟', 'Our Mission')}
-            </Badge>
-            <h2 className="text-3xl md:text-4xl font-semibold text-app-primary leading-snug">
+            <Badge tone="sand" className="mb-4">{t('رسالة سكينة', 'Our Philosophy')}</Badge>
+            <h2 className="text-3xl md:text-5xl font-bold text-app-primary leading-tight tracking-tight">
               {t(
                 'الإنترنت يفتح عوالم كثيرة، لكن ليس كل ما فيه يستحق الوصول إليه.',
-                'The internet opens countless doors—yet not everything behind them deserves your attention.'
+                'The internet opens countless doors—yet not everything behind them deserves your peace.'
               )}
             </h2>
           </div>
@@ -512,7 +537,6 @@ export const LandingPage: React.FC = () => {
                   'التعرض المفاجئ أو المتكرر للمواقع الإباحية والمحتوى غير اللائق يرهق الأفراد ويقلق الأسر. تضع سكينة طبقة حماية هادئة وواضحة تمنع الوصول قبل حدوثه.',
                 descEn:
                   'Unwanted exposure to adult and explicit content weighs on individuals and families alike. Sakina provides a calm, configurable layer of protection.',
-                accent: 'bg-[#E9EEE6] dark:bg-[#25302A]',
               },
               {
                 num: '02',
@@ -522,81 +546,74 @@ export const LandingPage: React.FC = () => {
                   'المقاطع القصيرة المتتابعة تسرق ساعات اليوم دون شعور. تمنحك سكينة أدوات عملية لتقييد Reels وShorts واستعادة حضورك الذهني.',
                 descEn:
                   'Endless short-form feeds quietly drain hours of focus. Sakina gives you intentional boundaries for Reels, Shorts, and TikTok.',
-                accent: 'bg-[#E9DFCE]/70 dark:bg-[#2E2B25]',
               },
               {
                 num: '03',
                 titleAr: 'العادات غير الصحية',
-                titleEn: 'Unhealthy Habits',
+                titleEn: 'Compulsive Habits',
                 descAr:
                   'التغيير لا ينجح باللوم أو التقييد القاسي وحده، بل بالمساءلة الهادئة والدعم الإنساني في لحظات الضعف. هذا هو جوهر تجربة سكينة.',
                 descEn:
                   'Lasting change never comes from shame alone—it grows through gentle accountability, focus rituals, and empathetic support.',
-                accent: 'bg-[#F0EFE9] dark:bg-[#242B27]',
               },
             ].map((item) => (
               <div
                 key={item.num}
-                className="rounded-3xl p-7 bg-app-main border border-app flex flex-col justify-between space-y-6"
+                className="rounded-3xl p-8 bg-app-main border border-app hover:border-[#0F3D2E]/35 transition-all space-y-4 shadow-sakina"
               >
-                <div className="space-y-4">
-                  <div className={`w-12 h-12 rounded-2xl ${item.accent} flex items-center justify-center text-sm font-semibold text-[#244C3C] dark:text-[#E9EEE6]`}>
-                    {item.num}
-                  </div>
-                  <h3 className="text-xl font-semibold text-app-primary">{t(item.titleAr, item.titleEn)}</h3>
-                  <p className="text-sm text-app-secondary leading-relaxed">{t(item.descAr, item.descEn)}</p>
-                </div>
-                <div className="h-[1px] bg-border-soft dark:bg-[#2D3530]" />
+                <span className="inline-flex w-11 h-11 rounded-2xl bg-[#0F3D2E] text-[#DFBA72] items-center justify-center text-sm font-bold">
+                  {item.num}
+                </span>
+                <h3 className="text-xl font-bold text-app-primary">{t(item.titleAr, item.titleEn)}</h3>
+                <p className="text-sm text-app-secondary leading-relaxed">{t(item.descAr, item.descEn)}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CORE FEATURES — EDITORIAL ASYMMETRIC GRID */}
-      <section id="features" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      {/* CORE FEATURES — $5M EDITORIAL BENTO GRID */}
+      <section id="features" className="py-24 md:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
           <div className="max-w-2xl">
-            <Badge tone="sage" className="mb-4">
-              {t('القدرات الأساسية', 'Core Capabilities')}
-            </Badge>
-            <h2 className="text-3xl md:text-4xl font-semibold text-app-primary leading-snug">
-              {t('ست ركائز متكاملة لحياة رقمية أكثر اتزانًا', 'Six thoughtful pillars for a calmer digital life')}
+            <Badge tone="sage" className="mb-4">{t('القدرات الأساسية', 'Core Ecosystem')}</Badge>
+            <h2 className="text-3xl md:text-5xl font-bold text-app-primary leading-tight tracking-tight">
+              {t('ست ركائز متكاملة لحياة رقمية أكثر اتزانًا', 'Six flagship pillars for a calmer digital life')}
             </h2>
           </div>
           <button
             type="button"
             onClick={() => openApp(false)}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#244C3C] dark:text-[#A8B6A0] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[#0F3D2E] dark:text-[#74B49B] hover:underline cursor-pointer"
           >
-            <span>{t('استكشف كل المميزات في التطبيق', 'Explore all features in the app')}</span>
+            <span>{t('استكشف كل المميزات في التطبيق', 'Explore all features in app')}</span>
             {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          {/* Feature 1 — Wide Hero Card */}
-          <div className="md:col-span-7 rounded-3xl p-8 bg-[#244C3C] text-[#FEFDF9] flex flex-col justify-between gap-6">
-            <div className="flex items-start justify-between gap-4">
-              <div className="space-y-3 max-w-md">
-                <span className="inline-flex items-center gap-1.5 text-xs text-[#E9EEE6]/80">
-                  <ShieldCheck className="w-4 h-4 text-[#B69B68]" />
-                  {t('٠١ — حماية ذكية', '01 — Smart Protection')}
-                </span>
-                <h3 className="text-2xl font-semibold">{t('تصفية المواقع الضارة بثلاثة مستويات واضحة', 'Configurable filtering across three clear tiers')}</h3>
-                <p className="text-sm text-[#E9EEE6]/85 leading-relaxed">
-                  {t(
-                    'اختر بين المستوى المتوازن أو المُعزّز أو الصارم، وتحكم في فئات المحتوى وقوائم الحجب والسماح المخصصة.',
-                    'Choose Balanced, Enhanced, or Strict filtering, customize categories, and manage custom blocked or allowed domains.'
-                  )}
-                </p>
-              </div>
+          {/* Feature 1 — Obsidian-Emerald Hero Bento */}
+          <div className="md:col-span-7 rounded-[30px] p-8 sm:p-10 bg-gradient-to-br from-[#0B1E17] via-[#0F3528] to-[#0B1C16] text-white shadow-luxury flex flex-col justify-between gap-8 border border-white/10">
+            <div className="space-y-4 max-w-lg">
+              <Badge tone="glass">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#DFBA72]" />
+                <span>{t('٠١ — حماية ذكية', '01 — Smart Protection')}</span>
+              </Badge>
+              <h3 className="text-2xl sm:text-3xl font-bold leading-snug">
+                {t('تصفية المواقع الضارة بثلاثة مستويات واضحة', 'Intelligent filtering across three clear tiers')}
+              </h3>
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+                {t(
+                  'اختر بين المستوى المتوازن أو المُعزّز أو الصارم، وتحكم في ٧ فئات محتوى وقوائم الحجب والسماح المخصصة.',
+                  'Switch seamlessly between Balanced, Enhanced, and Strict tiers, customize 7 categories, and manage custom domain rules.'
+                )}
+              </p>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/15">
-              <div className="flex gap-2 text-xs">
-                <span className="px-3 py-1 rounded-full bg-white/12">{t('متوازن', 'Balanced')}</span>
-                <span className="px-3 py-1 rounded-full bg-[#B69B68] text-[#1D2320] font-medium">{t('مُعزّز', 'Enhanced')}</span>
-                <span className="px-3 py-1 rounded-full bg-white/12">{t('صارم', 'Strict')}</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-white/12">
+              <div className="flex gap-2 text-xs font-semibold">
+                <span className="px-3.5 py-1.5 rounded-full bg-white/10 text-white">{t('متوازن', 'Balanced')}</span>
+                <span className="px-3.5 py-1.5 rounded-full bg-[#DFBA72] text-[#0B1914] font-bold">{t('مُعزّز', 'Enhanced')}</span>
+                <span className="px-3.5 py-1.5 rounded-full bg-white/10 text-white">{t('صارم', 'Strict')}</span>
               </div>
               <button
                 type="button"
@@ -607,11 +624,11 @@ export const LandingPage: React.FC = () => {
                     bodyAr:
                       'توفر سكينة ٧ فئات محتوى قابلة للتخصيص مع قواعد نطاقات مخصصة ومحاكاة فورية لأحداث الحجب داخل النموذج.',
                     bodyEn:
-                      'Configure 7 content categories, custom blocked/allowed domains, and test live protection event simulations inside the prototype.',
+                      'Configure 7 content categories, custom blocked/allowed domains, and test live protection simulations inside the prototype.',
                     route: '/app/protection',
                   })
                 }
-                className="text-xs font-medium text-[#FEFDF9] underline underline-offset-4 cursor-pointer"
+                className="text-xs font-bold text-[#DFBA72] hover:underline cursor-pointer"
               >
                 {t('اكتشف المزيد', 'Discover more')}
               </button>
@@ -619,12 +636,12 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Feature 2 */}
-          <div className="md:col-span-5 rounded-3xl p-8 bg-app-surface border border-app shadow-sakina flex flex-col justify-between gap-6">
-            <div className="space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#E9DFCE] dark:bg-[#2E2B25] flex items-center justify-center text-[#5C4B32] dark:text-[#DFCFAF]">
-                <PlaySquare className="w-5 h-5" />
+          <div className="md:col-span-5 rounded-[30px] p-8 bg-app-surface border border-app shadow-sakina-lg flex flex-col justify-between gap-6">
+            <div className="space-y-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-[#F5EFE3] dark:bg-[#2B2418] flex items-center justify-center text-[#8A6727] dark:text-[#DFBA72]">
+                <PlaySquare className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-semibold text-app-primary">{t('تحكم في المحتوى القصير', 'Short-Form Distraction Control')}</h3>
+              <h3 className="text-2xl font-bold text-app-primary">{t('تحكم في المحتوى القصير', 'Short-Form Control')}</h3>
               <p className="text-sm text-app-secondary leading-relaxed">
                 {t(
                   'قيّد Instagram Reels وYouTube Shorts وTikTok بالطريقة التي تناسب يومك: حجب كامل، أثناء التركيز، أو بحد يومي.',
@@ -635,7 +652,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/distraction-control')}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#244C3C] dark:text-[#A8B6A0] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0F3D2E] dark:text-[#74B49B] hover:underline cursor-pointer"
             >
               <span>{t('افتح التحكم في المحتوى القصير', 'Open Distraction Control')}</span>
               {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
@@ -643,13 +660,15 @@ export const LandingPage: React.FC = () => {
           </div>
 
           {/* Feature 3 */}
-          <div className="md:col-span-4 rounded-3xl p-7 bg-[#E9EEE6]/70 dark:bg-[#25302A]/65 border border-app flex flex-col justify-between gap-5">
+          <div className="md:col-span-4 rounded-[28px] p-7 bg-app-surface border border-app shadow-sakina flex flex-col justify-between gap-5">
             <div className="space-y-3">
-              <Timer className="w-6 h-6 text-[#244C3C] dark:text-[#A8B6A0]" />
-              <h3 className="text-xl font-semibold text-app-primary">{t('وضع التركيز', 'Focus Mode')}</h3>
+              <div className="w-11 h-11 rounded-2xl bg-[#E6F4EE] dark:bg-[#18352B] text-[#0F3D2E] dark:text-[#74B49B] flex items-center justify-center">
+                <Timer className="w-5 h-5" />
+              </div>
+              <h3 className="text-xl font-bold text-app-primary">{t('وضع التركيز', 'Focus Mode')}</h3>
               <p className="text-sm text-app-secondary leading-relaxed">
                 {t(
-                  'جلسات تركيز هادئة بمؤقت حقيقي وجدولة مرنة تمنحك مساحة صافية للعمل أو الدراسة أو الراحة.',
+                  'جلسات تركيز هادئة بمؤقت حقيقي وجدولة مرنة تمنحك مساحة صافية للعمل أو الدراسة.',
                   'Distraction-free sessions with a real interactive timer and customizable schedules.'
                 )}
               </p>
@@ -657,38 +676,42 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/focus')}
-              className="text-sm font-medium text-[#244C3C] dark:text-[#E9EEE6] hover:underline text-start cursor-pointer"
+              className="text-sm font-bold text-[#0F3D2E] dark:text-[#74B49B] hover:underline text-start cursor-pointer"
             >
               {t('جرّب جلسة تركيز', 'Try Focus Mode')}
             </button>
           </div>
 
           {/* Feature 4 */}
-          <div className="md:col-span-4 rounded-3xl p-7 bg-app-surface border border-app shadow-sakina flex flex-col justify-between gap-5">
+          <div className="md:col-span-4 rounded-[28px] p-7 bg-app-surface border border-app shadow-sakina flex flex-col justify-between gap-5">
             <div className="space-y-3">
-              <Lock className="w-6 h-6 text-[#536B55] dark:text-[#A8B6A0]" />
-              <h3 className="text-xl font-semibold text-app-primary">{t('حماية متقدمة ضد التجاوز', 'Tamper & Integrity Safeguards')}</h3>
+              <div className="w-11 h-11 rounded-2xl bg-[#E6F4EE] dark:bg-[#18352B] text-[#0F3D2E] dark:text-[#74B49B] flex items-center justify-center">
+                <Lock className="w-5 h-5" />
+              </div>
+              <h3 className="text-xl font-bold text-app-primary">{t('حماية ضد التجاوز', 'Tamper Safeguards')}</h3>
               <p className="text-sm text-app-secondary leading-relaxed">
                 {t(
-                  'قفل إعدادات الحماية، ومراقبة سلامة المرشحات، وتنبيهات التعديل غير المصرح به بوضوح معماري لنظامي iOS وAndroid.',
-                  'Settings lock, filter integrity monitoring, and unauthorized-change alerts designed for native iOS & Android.'
+                  'قفل إعدادات الحماية، ومراقبة سلامة المرشحات، وتنبيهات التعديل غير المصرح به بوضوح معماري.',
+                  'Settings lock, filter integrity monitoring, and unauthorized-change alerts for native iOS & Android.'
                 )}
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/app/integrity')}
-              className="text-sm font-medium text-[#244C3C] dark:text-[#A8B6A0] hover:underline text-start cursor-pointer"
+              className="text-sm font-bold text-[#0F3D2E] dark:text-[#74B49B] hover:underline text-start cursor-pointer"
             >
-              {t('استعرض سلامة الحماية', 'Inspect Protection Integrity')}
+              {t('استعرض سلامة الحماية', 'Inspect Safeguards')}
             </button>
           </div>
 
           {/* Feature 5 */}
-          <div className="md:col-span-4 rounded-3xl p-7 bg-[#E9DFCE]/45 dark:bg-[#2E2B25]/65 border border-app flex flex-col justify-between gap-5">
+          <div className="md:col-span-4 rounded-[28px] p-7 bg-app-surface border border-app shadow-sakina flex flex-col justify-between gap-5">
             <div className="space-y-3">
-              <Users className="w-6 h-6 text-[#8A7042] dark:text-[#D5BC8B]" />
-              <h3 className="text-xl font-semibold text-app-primary">{t('العائلة والمساءلة', 'Family & Accountability')}</h3>
+              <div className="w-11 h-11 rounded-2xl bg-[#F5EFE3] dark:bg-[#2B2418] text-[#8A6727] dark:text-[#DFBA72] flex items-center justify-center">
+                <Users className="w-5 h-5" />
+              </div>
+              <h3 className="text-xl font-bold text-app-primary">{t('العائلة والمساءلة', 'Family & Accountability')}</h3>
               <p className="text-sm text-app-secondary leading-relaxed">
                 {t(
                   'اربط أفراد عائلتك أو شريك مساءلة موثوق لمتابعة التقدم العام دون انتهاك الخصوصية الشخصية.',
@@ -699,24 +722,24 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/family')}
-              className="text-sm font-medium text-[#244C3C] dark:text-[#E9EEE6] hover:underline text-start cursor-pointer"
+              className="text-sm font-bold text-[#0F3D2E] dark:text-[#74B49B] hover:underline text-start cursor-pointer"
             >
               {t('استعرض إدارة العائلة', 'View Family Space')}
             </button>
           </div>
 
-          {/* Feature 6 — Full-width calm strip */}
-          <div className="md:col-span-12 rounded-3xl p-7 md:p-8 bg-app-surface border border-app shadow-sakina flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          {/* Feature 6 */}
+          <div className="md:col-span-12 rounded-[28px] p-7 md:p-9 bg-[#0B1C16] text-white shadow-luxury flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-white/10">
             <div className="flex items-start gap-4 max-w-2xl">
-              <div className="w-12 h-12 rounded-2xl bg-[#244C3C]/10 dark:bg-[#3B735C]/25 flex items-center justify-center text-[#244C3C] dark:text-[#A8B6A0] shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-[#DFBA72] shrink-0">
                 <HeartHandshake className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-app-primary">{t('رفيق سكينة الذكي', 'Sakina AI Companion')}</h3>
-                <p className="text-sm text-app-secondary mt-1.5 leading-relaxed">
+                <h3 className="text-xl font-bold text-white">{t('رفيق سكينة الذكي + لحظة هدوء ٦٠ ثانية', 'Sakina AI Companion + 60s Grounding Pause')}</h3>
+                <p className="text-sm text-white/75 mt-1.5 leading-relaxed">
                   {t(
                     'رفيق داعم ومتعاطف يرافقك في لحظات الضعف أو التشتت، مع تجربة "أحتاج إلى لحظة" للتنفس الهادئ واستعادة التوازن.',
-                    'An empathetic companion for difficult moments, complete with a 60-second calming breathing pause.'
+                    'An empathetic companion for vulnerable moments, complete with a full-screen 60-second breathing pause.'
                   )}
                 </p>
               </div>
@@ -724,7 +747,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/companion')}
-              className="px-5 py-3 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium hover:bg-[#1D3E31] transition-colors shrink-0 cursor-pointer"
+              className="btn-sakina-light px-6 py-3 rounded-xl text-sm font-bold shrink-0 cursor-pointer"
             >
               {t('تحدث مع رفيق سكينة', 'Talk to Sakina')}
             </button>
@@ -732,57 +755,30 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* HOW IT WORKS — 4-STEP CONNECTED TIMELINE */}
-      <section id="how-it-works" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 bg-app-surface border-y border-app">
+      {/* HOW IT WORKS */}
+      <section id="how-it-works" className="py-24 px-4 sm:px-6 lg:px-8 bg-app-surface border-y border-app">
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <Badge tone="sage" className="mb-4">
-              {t('كيف تعمل سكينة', 'How It Works')}
-            </Badge>
-            <h2 className="text-3xl md:text-4xl font-semibold text-app-primary">
+            <Badge tone="sage" className="mb-4">{t('كيف تعمل سكينة', 'How It Works')}</Badge>
+            <h2 className="text-3xl md:text-4xl font-bold text-app-primary">
               {t('أربع خطوات هادئة نحو توازن رقمي مستدام', 'Four calm steps toward lasting digital balance')}
             </h2>
           </div>
 
           <div className="relative grid grid-cols-1 md:grid-cols-4 gap-8">
-            {/* Desktop connecting line */}
-            <div className="hidden md:block absolute top-6 inset-x-12 h-[1px] bg-[#D8DBD3] dark:bg-[#2D3530]" aria-hidden="true" />
+            <div className="hidden md:block absolute top-6 inset-x-12 h-[1px] bg-border-color" aria-hidden="true" />
             {[
-              {
-                step: '01',
-                titleAr: 'اختر مستوى الحماية',
-                titleEn: 'Choose Your Protection Level',
-                descAr: 'حدد ما يناسبك بين المتوازن أو المُعزّز أو الصارم في أقل من دقيقة.',
-                descEn: 'Pick Balanced, Enhanced, or Strict protection in under a minute.',
-              },
-              {
-                step: '02',
-                titleAr: 'خصص تجربتك الرقمية',
-                titleEn: 'Personalize Your Experience',
-                descAr: 'اضبط حدود الفيديوهات القصيرة، وأوقات التركيز، وملفات أفراد العائلة.',
-                descEn: 'Configure short-video limits, Focus schedules, and family profiles.',
-              },
-              {
-                step: '03',
-                titleAr: 'تابع تقدمك وعاداتك',
-                titleEn: 'Track Your Progress',
-                descAr: 'اطّلع على تقارير واضحة لوقت الشاشة وجلسات التركيز وأحداث الحماية.',
-                descEn: 'Review clear weekly insights on screen time, focus, and protection.',
-              },
-              {
-                step: '04',
-                titleAr: 'ابنِ حياة رقمية أكثر توازنًا',
-                titleEn: 'Build a Calmer Digital Life',
-                descAr: 'استعن برفيق سكينة وشريك المساءلة لتحويل الوعي إلى عادة يومية.',
-                descEn: 'Lean on Sakina Companion and accountability to make calm habits stick.',
-              },
+              { step: '01', titleAr: 'اختر مستوى الحماية', titleEn: 'Choose Your Tier', descAr: 'حدد ما يناسبك بين المتوازن أو المُعزّز أو الصارم في أقل من دقيقة.', descEn: 'Pick Balanced, Enhanced, or Strict protection in under a minute.' },
+              { step: '02', titleAr: 'خصص تجربتك الرقمية', titleEn: 'Personalize Boundaries', descAr: 'اضبط حدود الفيديوهات القصيرة، وأوقات التركيز، وملفات أفراد العائلة.', descEn: 'Configure short-video limits, Focus schedules, and family profiles.' },
+              { step: '03', titleAr: 'تابع تقدمك وعاداتك', titleEn: 'Track Real Progress', descAr: 'اطّلع على تقارير واضحة لوقت الشاشة وجلسات التركيز وأحداث الحماية.', descEn: 'Review clear weekly insights on screen time, focus, and protection.' },
+              { step: '04', titleAr: 'ابنِ حياة أكثر توازنًا', titleEn: 'Build Calm Rituals', descAr: 'استعن برفيق سكينة وشريك المساءلة لتحويل الوعي إلى عادة يومية.', descEn: 'Lean on Sakina Companion and accountability to make calm habits stick.' },
             ].map((item) => (
               <div key={item.step} className="relative flex md:flex-col items-start gap-4 md:gap-5">
-                <div className="relative z-10 w-12 h-12 rounded-2xl bg-[#244C3C] text-[#FEFDF9] flex items-center justify-center text-sm font-semibold shrink-0 shadow-sakina">
+                <div className="relative z-10 w-12 h-12 rounded-2xl bg-[#0F3D2E] text-[#DFBA72] flex items-center justify-center text-sm font-bold shrink-0 shadow-sakina">
                   {item.step}
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-app-primary">{t(item.titleAr, item.titleEn)}</h3>
+                  <h3 className="text-lg font-bold text-app-primary">{t(item.titleAr, item.titleEn)}</h3>
                   <p className="text-sm text-app-secondary mt-2 leading-relaxed">{t(item.descAr, item.descEn)}</p>
                 </div>
               </div>
@@ -792,12 +788,12 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* FAMILY SECTION */}
-      <section id="family" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <section id="family" className="py-24 md:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-5 space-y-5">
             <Badge tone="sage">{t('حماية العائلة', 'Family Protection')}</Badge>
-            <h2 className="text-3xl md:text-4xl font-semibold text-app-primary leading-snug">
-              {t('راحة بالك تبدأ عندما تعرف أن عائلتك بأمان.', 'Peace of mind starts with knowing your family is safe.')}
+            <h2 className="text-3xl md:text-5xl font-bold text-app-primary leading-tight tracking-tight">
+              {t('راحة بالك تبدأ عندما تعرف أن عائلتك بأمان.', 'Peace of mind starts when your family is safe.')}
             </h2>
             <p className="text-base text-app-secondary leading-relaxed">
               {t(
@@ -808,7 +804,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/app/family')}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium hover:bg-[#1D3E31] transition-colors cursor-pointer"
+              className="btn-sakina-primary inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl text-sm font-bold cursor-pointer"
             >
               <span>{t('استكشف لوحة العائلة', 'Explore Family Dashboard')}</span>
               {isRtl ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
@@ -816,10 +812,10 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-app-surface border border-app shadow-sakina-lg p-6 sm:p-7 space-y-6">
+            <div className="rounded-[30px] bg-app-surface border border-app shadow-sakina-lg p-6 sm:p-8 space-y-6">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div>
-                  <h3 className="text-base font-semibold text-app-primary">{t('أفراد عائلة أحمد', 'Ahmad’s Family Space')}</h3>
+                  <h3 className="text-base font-bold text-app-primary">{t('أفراد عائلة أحمد', 'Ahmad’s Family Space')}</h3>
                   <p className="text-xs text-app-muted">{t('اضغط على أي ملف لعرض تفاصيل الحماية', 'Click any member to inspect protection status')}</p>
                 </div>
                 <Badge tone="forest">{t('جميع الأجهزة محمية', 'All Devices Protected')}</Badge>
@@ -833,37 +829,40 @@ export const LandingPage: React.FC = () => {
                       key={member.id}
                       type="button"
                       onClick={() => setSelectedFamilyId(member.id)}
-                      className={`p-3.5 rounded-2xl border text-start transition-all cursor-pointer ${
+                      className={`p-4 rounded-2xl border-2 text-start transition-all cursor-pointer ${
                         active
-                          ? 'bg-[#E9EEE6] dark:bg-[#25302A] border-[#244C3C]'
-                          : 'bg-app-main border-app hover:border-[#244C3C]/40'
+                          ? 'sakina-option-selected'
+                          : 'bg-app-main border-app text-app-primary hover:border-[#0F3D2E]/40'
                       }`}
                     >
                       <div
-                        className="w-10 h-10 rounded-full text-[#FEFDF9] flex items-center justify-center text-xs font-semibold mb-2.5"
+                        className="w-10 h-10 rounded-full text-white flex items-center justify-center text-xs font-bold mb-2.5 border border-white/20"
                         style={{ backgroundColor: member.avatarTone }}
                       >
                         {member.initials}
                       </div>
-                      <p className="text-sm font-semibold text-app-primary">{t(member.nameAr, member.nameEn)}</p>
-                      <p className="text-[11px] text-app-muted">{t(member.relationAr, member.relationEn)}</p>
+                      <p className={`text-sm font-bold ${active ? 'text-white' : 'text-app-primary'}`}>
+                        {t(member.nameAr, member.nameEn)}
+                      </p>
+                      <p className={`text-[11px] mt-0.5 ${active ? 'text-white/75' : 'text-app-muted'}`}>
+                        {t(member.relationAr, member.relationEn)}
+                      </p>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Selected Member Detail Strip */}
               <div className="rounded-2xl bg-app-main border border-app p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-base font-semibold text-app-primary">
+                    <p className="text-base font-bold text-app-primary">
                       {t(selectedMember.nameAr, selectedMember.nameEn)} — {t(selectedMember.relationAr, selectedMember.relationEn)}
                     </p>
                     <p className="text-xs text-app-muted mt-0.5">
                       {t(selectedMember.recentActivityAr, selectedMember.recentActivityEn)}
                     </p>
                   </div>
-                  <Badge tone={selectedMember.protectionLevel === 'strict' ? 'forest' : 'sage'}>
+                  <Badge tone="forest">
                     {selectedMember.protectionLevel === 'strict'
                       ? t('حماية صارمة', 'Strict')
                       : selectedMember.protectionLevel === 'enhanced'
@@ -873,21 +872,21 @@ export const LandingPage: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="p-3 rounded-xl bg-app-surface border border-app">
+                  <div className="p-3.5 rounded-xl bg-app-surface border border-app">
                     <p className="text-[11px] text-app-muted">{t('وقت الشاشة', 'Screen Time')}</p>
-                    <p className="text-sm font-semibold text-app-primary mt-0.5">
+                    <p className="text-sm font-bold text-app-primary mt-0.5">
                       {formatMinutes(selectedMember.screenTimeMinutes, state.language)}
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-app-surface border border-app">
+                  <div className="p-3.5 rounded-xl bg-app-surface border border-app">
                     <p className="text-[11px] text-app-muted">{t('جلسات التركيز', 'Focus / Wk')}</p>
-                    <p className="text-sm font-semibold text-[#244C3C] dark:text-[#A8B6A0] mt-0.5">
+                    <p className="text-sm font-bold text-[#0F3D2E] dark:text-[#74B49B] mt-0.5">
                       {selectedMember.focusSessionsWeek}
                     </p>
                   </div>
-                  <div className="p-3 rounded-xl bg-app-surface border border-app">
+                  <div className="p-3.5 rounded-xl bg-app-surface border border-app">
                     <p className="text-[11px] text-app-muted">{t('أحداث محجوبة', 'Blocked / Wk')}</p>
-                    <p className="text-sm font-semibold text-app-primary mt-0.5">
+                    <p className="text-sm font-bold text-app-primary mt-0.5">
                       {selectedMember.blockedAttemptsWeek}
                     </p>
                   </div>
@@ -898,62 +897,36 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* AI COMPANION SECTION */}
-      <div className="bg-app-surface border-y border-app">
-        <LandingAICompanionSection onTryFullCompanion={() => navigate('/app/companion')} />
-      </div>
+      {/* AI COMPANION — LUXURY SANCTUARY DARK BAND */}
+      <LandingAICompanionSection onTryFullCompanion={() => navigate('/app/companion')} />
 
-      {/* PRIVACY & TRUST SECTION */}
-      <section id="privacy" className="py-20 md:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="rounded-3xl bg-app-surface border border-app p-8 md:p-12 shadow-sakina">
+      {/* PRIVACY & TRUST */}
+      <section id="privacy" className="py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="rounded-[32px] bg-app-surface border border-app p-8 md:p-12 shadow-sakina-lg">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-4">
               <Badge tone="gold">{t('الخصوصية والثقة', 'Privacy & Trust')}</Badge>
-              <h2 className="text-3xl md:text-4xl font-semibold text-app-primary leading-snug">
-                {t('خصوصيتك ليست ميزة إضافية. إنها أساس التجربة.', 'Your privacy is not an add-on. It is the foundation.')}
+              <h2 className="text-3xl md:text-4xl font-bold text-app-primary leading-tight">
+                {t('خصوصيتك ليست ميزة إضافية. إنها أساس التجربة.', 'Privacy is not an add-on. It is the foundation.')}
               </h2>
               <p className="text-sm sm:text-base text-app-secondary leading-relaxed">
                 {t(
-                  'تعتمد رؤية سكينة على تقليل جمع البيانات قدر الإمكان ومنح المستخدم والعائلة تحكمًا شفافًا في ما يُشارك وما يبقى خاصًا. توضّح النقاط التالية مبادئ التصميم والقدرات المستهدفة في التطبيق الأصلي.',
-                  'Sakina is designed around data minimization and transparent user control. The principles below outline our product design philosophy and target native architecture.'
+                  'تعتمد رؤية سكينة على تقليل جمع البيانات ومنح المستخدم والعائلة تحكمًا شفافًا في ما يُشارك وما يبقى خاصًا.',
+                  'Sakina is designed around data minimization and transparent user control—clearly distinguishing prototype simulations from native production APIs.'
                 )}
               </p>
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
-                {
-                  icon: <Sliders className="w-5 h-5" />,
-                  titleAr: 'إعدادات حماية بيدك',
-                  titleEn: 'Transparent Protection Controls',
-                  descAr: 'أنت تختار مستوى الحماية والفئات المفعلة دون قرارات مخفية.',
-                  descEn: 'You configure protection levels and active categories with full visibility.',
-                },
-                {
-                  icon: <EyeOff className="w-5 h-5" />,
-                  titleAr: 'مساءلة تحترم الخصوصية',
-                  titleEn: 'Privacy-Conscious Accountability',
-                  descAr: 'يمكن لشريك المساءلة رؤية التقدم العام دون كشف سجل التصفح التفصيلي.',
-                  descEn: 'Accountability partners see progress milestones without exposing raw browsing logs.',
-                },
-                {
-                  icon: <FileBarChart2 className="w-5 h-5" />,
-                  titleAr: 'تقارير واضحة ومفهومة',
-                  titleEn: 'Clear Activity Reporting',
-                  descAr: 'ملخصات مرئية تساعد على تحسين العادات بدل التتبع المرهق.',
-                  descEn: 'Actionable habit summaries designed to empower rather than surveil.',
-                },
-                {
-                  icon: <Smartphone className="w-5 h-5" />,
-                  titleAr: 'معمارية أصلية لـ iOS وAndroid',
-                  titleEn: 'Native iOS & Android Roadmap',
-                  descAr: 'تقييم مستقل لأدوات Apple FamilyControls وAndroid VPNService لضمان التوافق الرسمي.',
-                  descEn: 'Platform-specific engineering for Apple FamilyControls and Android native APIs.',
-                },
+                { icon: <Sliders className="w-5 h-5" />, titleAr: 'إعدادات حماية بيدك', titleEn: 'Transparent Controls', descAr: 'أنت تختار مستوى الحماية والفئات المفعلة دون قرارات مخفية.', descEn: 'You configure protection levels and active categories with full visibility.' },
+                { icon: <EyeOff className="w-5 h-5" />, titleAr: 'مساءلة تحترم الخصوصية', titleEn: 'Dignity-First Accountability', descAr: 'يرى شريك المساءلة التقدم العام فقط دون كشف سجل التصفح التفصيلي.', descEn: 'Partners see progress milestones without exposing raw browsing logs.' },
+                { icon: <FileBarChart2 className="w-5 h-5" />, titleAr: 'تقارير واضحة ومفهومة', titleEn: 'Actionable Insights', descAr: 'ملخصات مرئية تساعد على تحسين العادات بدل التتبع المرهق.', descEn: 'Habit summaries designed to empower rather than surveil.' },
+                { icon: <Smartphone className="w-5 h-5" />, titleAr: 'معمارية أصلية لـ iOS وAndroid', titleEn: 'Native iOS & Android', descAr: 'مبنية على تقييم مستقل لـ Apple FamilyControls وAndroid VPNService.', descEn: 'Engineered around Apple FamilyControls and Android native APIs.' },
               ].map((p, idx) => (
                 <div key={idx} className="p-5 rounded-2xl bg-app-main border border-app space-y-2.5">
-                  <div className="text-[#244C3C] dark:text-[#A8B6A0]">{p.icon}</div>
-                  <h3 className="text-base font-semibold text-app-primary">{t(p.titleAr, p.titleEn)}</h3>
+                  <div className="text-[#0F3D2E] dark:text-[#74B49B]">{p.icon}</div>
+                  <h3 className="text-base font-bold text-app-primary">{t(p.titleAr, p.titleEn)}</h3>
                   <p className="text-xs sm:text-sm text-app-secondary leading-relaxed">{t(p.descAr, p.descEn)}</p>
                 </div>
               ))}
@@ -962,13 +935,11 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* FAQ SECTION */}
+      {/* FAQ */}
       <section id="faq" className="py-20 md:py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <div className="text-center mb-12">
-          <Badge tone="sage" className="mb-3">
-            {t('الأسئلة الشائعة', 'Frequently Asked Questions')}
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-semibold text-app-primary">
+          <Badge tone="sage" className="mb-3">{t('الأسئلة الشائعة', 'FAQ')}</Badge>
+          <h2 className="text-3xl md:text-4xl font-bold text-app-primary">
             {t('إجابات واضحة على أكثر ما يدور في ذهنك', 'Clear answers to common questions')}
           </h2>
         </div>
@@ -979,7 +950,9 @@ export const LandingPage: React.FC = () => {
             return (
               <div
                 key={idx}
-                className="rounded-2xl bg-app-surface border border-app overflow-hidden transition-colors"
+                className={`rounded-2xl bg-app-surface border overflow-hidden transition-all ${
+                  isOpen ? 'border-[#0F3D2E] shadow-sakina' : 'border-app'
+                }`}
               >
                 <button
                   type="button"
@@ -987,12 +960,12 @@ export const LandingPage: React.FC = () => {
                   aria-expanded={isOpen}
                   className="w-full px-6 py-4.5 flex items-center justify-between gap-4 text-start cursor-pointer"
                 >
-                  <span className="text-sm sm:text-base font-medium text-app-primary">
+                  <span className="text-sm sm:text-base font-bold text-app-primary">
                     {t(item.qAr, item.qEn)}
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 text-app-muted shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#244C3C]' : ''
+                      isOpen ? 'rotate-180 text-[#0F3D2E] dark:text-[#74B49B]' : ''
                     }`}
                   />
                 </button>
@@ -1007,38 +980,42 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* FINAL CTA */}
+      {/* FINAL LUXURY CTA */}
       <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="relative rounded-[32px] bg-[#244C3C] text-[#FEFDF9] p-10 md:p-16 overflow-hidden text-center">
+        <div className="relative rounded-[36px] bg-[#091612] text-white p-10 md:p-16 overflow-hidden text-center shadow-luxury border border-white/10">
+          <img
+            src="/images/sakina-hero.jpg"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover opacity-28"
+          />
           <div
-            className="absolute inset-0 opacity-20 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(circle at 20% 20%, #B69B68 0%, transparent 45%), radial-gradient(circle at 80% 80%, #A8B6A0 0%, transparent 45%)',
-            }}
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: 'linear-gradient(135deg, rgba(8,22,17,0.88), rgba(14,52,39,0.78))' }}
           />
           <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-            <h2 className="text-3xl md:text-4xl font-semibold leading-snug">
-              {t('ابدأ اليوم بخطوة نحو حياة رقمية أكثر هدوءًا.', 'Start today with one step toward a calmer digital life.')}
+            <h2 className="text-3xl md:text-5xl font-bold leading-tight">
+              {t('ابدأ اليوم بخطوة نحو حياة رقمية أكثر هدوءًا.', 'Start today toward a calmer digital life.')}
             </h2>
-            <p className="text-sm sm:text-base text-[#E9EEE6]/85 leading-relaxed">
+            <p className="text-sm sm:text-base text-white/80 leading-relaxed">
               {t(
                 'جرّب النموذج التفاعلي الكامل لتطبيق سكينة الآن، واكتشف كيف تجتمع الحماية والتركيز والرعاية العائلية في تجربة واحدة.',
-                'Explore the complete interactive Sakina prototype now—bringing protection, focus, and family care into one serene experience.'
+                'Step into the full interactive Sakina prototype now—bringing protection, focus, and family care into one serene sanctuary.'
               )}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => openApp(false)}
-                className="px-7 py-3.5 rounded-2xl bg-[#FEFDF9] text-[#244C3C] font-semibold text-sm sm:text-base hover:bg-[#E9EEE6] transition-colors shadow-sakina cursor-pointer"
+                className="btn-sakina-light px-8 py-4 rounded-2xl font-bold text-sm sm:text-base cursor-pointer"
               >
                 {t('اكتشف تجربة سكينة', 'Discover Sakina')}
               </button>
               <button
                 type="button"
                 onClick={() => setContactOpen(true)}
-                className="px-6 py-3.5 rounded-2xl border border-white/25 text-[#FEFDF9] font-medium text-sm sm:text-base hover:bg-white/10 transition-colors cursor-pointer"
+                className="px-7 py-4 rounded-2xl border border-white/25 bg-white/8 text-white font-semibold text-sm sm:text-base hover:bg-white/15 transition-colors cursor-pointer"
               >
                 {t('تواصل معنا', 'Contact Us')}
               </button>
@@ -1047,7 +1024,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* FOOTER */}
+      {/* EXECUTIVE FOOTER */}
       <footer className="bg-app-surface border-t border-app pt-16 pb-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-app">
@@ -1062,7 +1039,7 @@ export const LandingPage: React.FC = () => {
                     key={label}
                     type="button"
                     onClick={() => showToast(t('روابط التواصل متاحة عند الإطلاق الرسمي.', 'Social channels will open at official launch.'), 'info')}
-                    className="w-9 h-9 rounded-xl border border-app bg-app-main text-xs font-semibold text-app-secondary hover:border-[#244C3C] hover:text-[#244C3C] transition-colors cursor-pointer"
+                    className="w-9 h-9 rounded-xl border border-app bg-app-main text-xs font-bold text-app-primary hover:border-[#0F3D2E] hover:text-[#0F3D2E] transition-colors cursor-pointer"
                     aria-label={label}
                   >
                     {label}
@@ -1072,13 +1049,11 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="md:col-span-2 space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-app-muted">
-                {t('التنقل', 'Navigation')}
-              </h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-app-muted">{t('التنقل', 'Navigation')}</h4>
               <ul className="space-y-2.5 text-sm text-app-secondary">
                 {navItems.map((n) => (
                   <li key={n.id}>
-                    <button type="button" onClick={() => scrollToSection(n.id)} className="hover:text-[#244C3C] cursor-pointer">
+                    <button type="button" onClick={() => scrollToSection(n.id)} className="hover:text-[#0F3D2E] font-medium cursor-pointer">
                       {t(n.ar, n.en)}
                     </button>
                   </li>
@@ -1087,49 +1062,26 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-app-muted">
-                {t('المنتج', 'Product')}
-              </h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-app-muted">{t('المنتج', 'Product')}</h4>
               <ul className="space-y-2.5 text-sm text-app-secondary">
-                <li>
-                  <button type="button" onClick={() => navigate('/app/protection')} className="hover:text-[#244C3C] cursor-pointer">
-                    {t('حماية المواقع', 'Website Protection')}
-                  </button>
-                </li>
-                <li>
-                  <button type="button" onClick={() => navigate('/app/focus')} className="hover:text-[#244C3C] cursor-pointer">
-                    {t('وضع التركيز', 'Focus Mode')}
-                  </button>
-                </li>
-                <li>
-                  <button type="button" onClick={() => navigate('/app/family')} className="hover:text-[#244C3C] cursor-pointer">
-                    {t('العائلة', 'Family Management')}
-                  </button>
-                </li>
-                <li>
-                  <button type="button" onClick={() => navigate('/app/companion')} className="hover:text-[#244C3C] cursor-pointer">
-                    {t('رفيق سكينة', 'Sakina Companion')}
-                  </button>
-                </li>
+                <li><button type="button" onClick={() => navigate('/app/protection')} className="hover:text-[#0F3D2E] font-medium cursor-pointer">{t('حماية المواقع', 'Website Protection')}</button></li>
+                <li><button type="button" onClick={() => navigate('/app/focus')} className="hover:text-[#0F3D2E] font-medium cursor-pointer">{t('وضع التركيز', 'Focus Mode')}</button></li>
+                <li><button type="button" onClick={() => navigate('/app/family')} className="hover:text-[#0F3D2E] font-medium cursor-pointer">{t('العائلة', 'Family Management')}</button></li>
+                <li><button type="button" onClick={() => navigate('/app/companion')} className="hover:text-[#0F3D2E] font-medium cursor-pointer">{t('رفيق سكينة', 'Sakina Companion')}</button></li>
               </ul>
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-app-muted">
-                {t('التواصل', 'Contact')}
-              </h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-app-muted">{t('التواصل', 'Contact')}</h4>
               <p className="text-sm text-app-secondary inline-flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#244C3C]" />
+                <Mail className="w-4 h-4 text-[#0F3D2E]" />
                 <span>hello@sakina.demo</span>
               </p>
               <div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setContactSent(false);
-                    setContactOpen(true);
-                  }}
-                  className="px-4 py-2.5 rounded-xl bg-app-subtle text-[#244C3C] dark:text-[#E9EEE6] text-sm font-medium hover:bg-[#244C3C] hover:text-[#FEFDF9] transition-colors cursor-pointer"
+                  onClick={() => { setContactSent(false); setContactOpen(true); }}
+                  className="btn-sakina-primary px-4 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
                 >
                   {t('تواصل معنا', 'Send a Message')}
                 </button>
@@ -1140,16 +1092,12 @@ export const LandingPage: React.FC = () => {
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-app-muted">
             <p>© {new Date().getFullYear()} SAKINA — سَكِينَة. {t('نموذج منتج تفاعلي.', 'Interactive Product Prototype.')}</p>
             <div className="flex flex-wrap items-center gap-4">
-              <button type="button" onClick={() => setLegalModal('privacy')} className="hover:text-app-primary cursor-pointer">
-                {t('سياسة الخصوصية', 'Privacy Policy')}
-              </button>
-              <button type="button" onClick={() => setLegalModal('terms')} className="hover:text-app-primary cursor-pointer">
-                {t('شروط الاستخدام', 'Terms of Service')}
-              </button>
+              <button type="button" onClick={() => setLegalModal('privacy')} className="hover:text-app-primary cursor-pointer">{t('سياسة الخصوصية', 'Privacy Policy')}</button>
+              <button type="button" onClick={() => setLegalModal('terms')} className="hover:text-app-primary cursor-pointer">{t('شروط الاستخدام', 'Terms of Service')}</button>
               <button
                 type="button"
                 onClick={toggleLanguage}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-app text-app-primary cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-app text-app-primary font-semibold cursor-pointer"
               >
                 <Globe className="w-3.5 h-3.5" />
                 <span>{state.language === 'ar' ? 'English' : 'العربية'}</span>
@@ -1159,7 +1107,7 @@ export const LandingPage: React.FC = () => {
         </div>
       </footer>
 
-      {/* Feature Discover Modal */}
+      {/* Modals */}
       <Modal
         open={Boolean(featureModal)}
         onClose={() => setFeatureModal(null)}
@@ -1167,15 +1115,9 @@ export const LandingPage: React.FC = () => {
       >
         {featureModal && (
           <div className="space-y-5">
-            <p className="text-sm text-app-secondary leading-relaxed">
-              {t(featureModal.bodyAr, featureModal.bodyEn)}
-            </p>
+            <p className="text-sm text-app-secondary leading-relaxed">{t(featureModal.bodyAr, featureModal.bodyEn)}</p>
             <div className="flex justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setFeatureModal(null)}
-                className="px-4 py-2 rounded-xl border border-app text-sm font-medium text-app-secondary cursor-pointer"
-              >
+              <button type="button" onClick={() => setFeatureModal(null)} className="px-4 py-2 rounded-xl border border-app text-sm font-semibold text-app-secondary cursor-pointer">
                 {t('إغلاق', 'Close')}
               </button>
               <button
@@ -1185,7 +1127,7 @@ export const LandingPage: React.FC = () => {
                   setFeatureModal(null);
                   navigate(r);
                 }}
-                className="px-5 py-2 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium cursor-pointer"
+                className="btn-sakina-primary px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer"
               >
                 {t('جرّبها داخل التطبيق', 'Try in App')}
               </button>
@@ -1194,29 +1136,20 @@ export const LandingPage: React.FC = () => {
         )}
       </Modal>
 
-      {/* Demo Contact Modal */}
       <Modal
         open={contactOpen}
         onClose={() => setContactOpen(false)}
         title={t('تواصل مع فريق سكينة', 'Contact the Sakina Team')}
-        subtitle={t(
-          'نموذج تواصل تجريبي — لا يتم إرسال رسائل خارجية فعليًا.',
-          'Demo contact form — validated locally without external transmission.'
-        )}
+        subtitle={t('نموذج تواصل تجريبي — لا يتم إرسال رسائل خارجية فعليًا.', 'Demo contact form — validated locally without external transmission.')}
       >
         {contactSent ? (
           <div className="text-center py-6 space-y-4">
-            <div className="w-12 h-12 rounded-full bg-[#E9EEE6] text-[#244C3C] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-full bg-[#E6F4EE] text-[#0F3D2E] flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
-            <h4 className="text-lg font-semibold text-app-primary">
-              {t('شكرًا لتواصلك معنا', 'Thank you for reaching out')}
-            </h4>
+            <h4 className="text-lg font-bold text-app-primary">{t('شكرًا لتواصلك معنا', 'Thank you for reaching out')}</h4>
             <p className="text-sm text-app-secondary">
-              {t(
-                'تم استلام رسالتك في بيئة العرض التفاعلية بنجاح. سيسعد فريقنا بمساعدتك.',
-                'Your inquiry has been captured in this interactive demo.'
-              )}
+              {t('تم استلام رسالتك في بيئة العرض التفاعلية بنجاح.', 'Your inquiry has been captured in this interactive demo.')}
             </p>
             <button
               type="button"
@@ -1225,7 +1158,7 @@ export const LandingPage: React.FC = () => {
                 setContactSent(false);
                 setContactForm({ name: '', email: '', subject: '', message: '' });
               }}
-              className="px-5 py-2.5 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium cursor-pointer"
+              className="btn-sakina-primary px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
             >
               {t('العودة إلى الموقع', 'Back to Website')}
             </button>
@@ -1233,58 +1166,27 @@ export const LandingPage: React.FC = () => {
         ) : (
           <form onSubmit={handleContactSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-app-secondary mb-1.5">{t('الاسم الكامل', 'Full Name')}</label>
-              <input
-                type="text"
-                value={contactForm.name}
-                onChange={(e) => setContactForm((f) => ({ ...f, name: e.target.value }))}
-                placeholder={t('أحمد المنصور', 'Ahmad Al-Mansour')}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary"
-              />
+              <label className="block text-xs font-semibold text-app-secondary mb-1.5">{t('الاسم الكامل', 'Full Name')}</label>
+              <input type="text" value={contactForm.name} onChange={(e) => setContactForm((f) => ({ ...f, name: e.target.value }))} placeholder={t('أحمد المنصور', 'Ahmad Al-Mansour')} className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-app-secondary mb-1.5">{t('البريد الإلكتروني', 'Email')}</label>
-              <input
-                type="email"
-                value={contactForm.email}
-                onChange={(e) => setContactForm((f) => ({ ...f, email: e.target.value }))}
-                placeholder="name@example.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary"
-              />
+              <label className="block text-xs font-semibold text-app-secondary mb-1.5">{t('البريد الإلكتروني', 'Email')}</label>
+              <input type="email" value={contactForm.email} onChange={(e) => setContactForm((f) => ({ ...f, email: e.target.value }))} placeholder="name@example.com" className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-app-secondary mb-1.5">{t('الموضوع', 'Subject')}</label>
-              <input
-                type="text"
-                value={contactForm.subject}
-                onChange={(e) => setContactForm((f) => ({ ...f, subject: e.target.value }))}
-                placeholder={t('استفسار حول تطبيق سكينة', 'Inquiry about Sakina')}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary"
-              />
+              <label className="block text-xs font-semibold text-app-secondary mb-1.5">{t('الموضوع', 'Subject')}</label>
+              <input type="text" value={contactForm.subject} onChange={(e) => setContactForm((f) => ({ ...f, subject: e.target.value }))} placeholder={t('استفسار حول تطبيق سكينة', 'Inquiry about Sakina')} className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary" />
             </div>
             <div>
-              <label className="block text-xs font-medium text-app-secondary mb-1.5">{t('الرسالة', 'Message')}</label>
-              <textarea
-                rows={3}
-                value={contactForm.message}
-                onChange={(e) => setContactForm((f) => ({ ...f, message: e.target.value }))}
-                placeholder={t('اكتب رسالتك هنا...', 'Write your message here...')}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary resize-none"
-              />
+              <label className="block text-xs font-semibold text-app-secondary mb-1.5">{t('الرسالة', 'Message')}</label>
+              <textarea rows={3} value={contactForm.message} onChange={(e) => setContactForm((f) => ({ ...f, message: e.target.value }))} placeholder={t('اكتب رسالتك هنا...', 'Write your message here...')} className="w-full px-3.5 py-2.5 rounded-xl bg-app-main border border-app text-sm text-app-primary resize-none" />
             </div>
-            {contactError && <p className="text-xs text-[#B96B62] font-medium">{contactError}</p>}
+            {contactError && <p className="text-xs text-[#C2413B] font-semibold">{contactError}</p>}
             <div className="flex justify-end gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setContactOpen(false)}
-                className="px-4 py-2.5 rounded-xl border border-app text-sm text-app-secondary cursor-pointer"
-              >
+              <button type="button" onClick={() => setContactOpen(false)} className="px-4 py-2.5 rounded-xl border border-app text-sm font-semibold text-app-secondary cursor-pointer">
                 {t('إلغاء', 'Cancel')}
               </button>
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#244C3C] text-[#FEFDF9] text-sm font-medium cursor-pointer"
-              >
+              <button type="submit" className="btn-sakina-primary px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">
                 {t('إرسال الرسالة', 'Send Message')}
               </button>
             </div>
@@ -1292,37 +1194,24 @@ export const LandingPage: React.FC = () => {
         )}
       </Modal>
 
-      {/* Privacy / Terms Modal */}
       <Modal
         open={Boolean(legalModal)}
         onClose={() => setLegalModal(null)}
-        title={
-          legalModal === 'privacy'
-            ? t('مبادئ الخصوصية في سكينة', 'Sakina Privacy Principles')
-            : t('شروط الاستخدام التجريبية', 'Prototype Terms of Use')
-        }
+        title={legalModal === 'privacy' ? t('مبادئ الخصوصية في سكينة', 'Sakina Privacy Principles') : t('شروط الاستخدام التجريبية', 'Prototype Terms of Use')}
       >
         <div className="space-y-3 text-sm text-app-secondary leading-relaxed">
           {legalModal === 'privacy' ? (
-            <>
-              <p>
-                {t(
-                  'يعمل هذا النموذج بالكامل داخل متصفحك باستخدام التخزين المحلي (localStorage) فقط، ولا يتم إرسال أي بيانات أو تفضيلات إلى خوادم خارجية.',
-                  'This interactive prototype runs completely in your browser using localStorage only. No personal data or preferences are transmitted externally.'
-                )}
-              </p>
-              <p>
-                {t(
-                  'في التطبيق الأصلي المستقبلي، تلتزم سكينة بمبدأ تقليل البيانات والشفافية الكاملة وعدم مشاركة تفاصيل التصفح الحساسة مع شركاء المساءلة.',
-                  'In the planned native release, Sakina commits to data minimization, transparent controls, and never exposing sensitive browsing logs to accountability partners.'
-                )}
-              </p>
-            </>
+            <p>
+              {t(
+                'يعمل هذا النموذج بالكامل داخل متصفحك باستخدام التخزين المحلي (localStorage) فقط، ولا يتم إرسال أي بيانات إلى خوادم خارجية.',
+                'This interactive prototype runs completely in your browser using localStorage only. No personal data is transmitted externally.'
+              )}
+            </p>
           ) : (
             <p>
               {t(
-                'هذا العرض التفاعلي مصمم لاستعراض تجربة منتج سكينة وتصميمه وقدراته المخططة لنظامي iOS وAndroid. جميع البيانات والأحداث والتقارير المعروضة بيانات محاكاة تجريبية.',
-                'This interactive prototype demonstrates the Sakina product experience and planned native iOS/Android capabilities. All metrics, events, and reports are deterministic demo simulations.'
+                'هذا العرض التفاعلي مصمم لاستعراض تجربة منتج سكينة وقدراته المخططة لنظامي iOS وAndroid. جميع البيانات المعروضة بيانات محاكاة تجريبية.',
+                'This interactive prototype demonstrates the Sakina product experience and planned native iOS/Android capabilities.'
               )}
             </p>
           )}

@@ -90,28 +90,32 @@ export const FamilyPage: React.FC = () => {
               key={member.id}
               type="button"
               onClick={() => setSelectedId(member.id)}
-              className={`p-5 rounded-3xl border text-start transition-all cursor-pointer space-y-3 ${
+              className={`p-5 rounded-3xl border-2 text-start transition-all cursor-pointer space-y-3 ${
                 active
-                  ? 'bg-[#E9EEE6]/80 dark:bg-[#25302A] border-[#244C3C] shadow-sakina'
-                  : 'bg-app-surface border-app hover:border-[#244C3C]/35'
+                  ? 'sakina-option-selected'
+                  : 'bg-app-surface border-app text-app-primary hover:border-[#0F3D2E]/40'
               }`}
             >
               <div className="flex items-center justify-between">
                 <span
-                  className="w-11 h-11 rounded-full text-[#FEFDF9] text-sm font-semibold flex items-center justify-center"
+                  className="w-11 h-11 rounded-full text-white text-sm font-bold flex items-center justify-center border border-white/20"
                   style={{ backgroundColor: member.avatarTone }}
                 >
                   {member.initials}
                 </span>
-                <Badge tone={member.status === 'focus' ? 'gold' : 'sage'}>
+                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full ${active ? 'bg-[#DFBA72] text-[#0B1914]' : 'bg-app-subtle text-[#0F3D2E] dark:text-[#9CE0C4]'}`}>
                   {member.status === 'focus' ? t('في التركيز', 'Focusing') : t('محمي', 'Protected')}
-                </Badge>
+                </span>
               </div>
               <div>
-                <h3 className="text-base font-semibold text-app-primary">{t(member.nameAr, member.nameEn)}</h3>
-                <p className="text-xs text-app-muted">{t(member.relationAr, member.relationEn)}</p>
+                <h3 className={`text-base font-bold ${active ? 'text-white' : 'text-app-primary'}`}>
+                  {t(member.nameAr, member.nameEn)}
+                </h3>
+                <p className={`text-xs ${active ? 'text-white/75' : 'text-app-muted'}`}>
+                  {t(member.relationAr, member.relationEn)}
+                </p>
               </div>
-              <p className="text-[11px] text-app-secondary">
+              <p className={`text-[11px] font-medium ${active ? 'text-white/85' : 'text-app-secondary'}`}>
                 {formatMinutes(member.screenTimeMinutes, state.language)} / {formatMinutes(member.dailyLimitMinutes, state.language)}
               </p>
             </button>
@@ -194,10 +198,10 @@ export const FamilyPage: React.FC = () => {
                         updateFamilyMember(selected.id, { protectionLevel: lvl });
                         showToast(t('تم تحديث مستوى الحماية للفرد.', 'Member protection level updated.'));
                       }}
-                      className={`py-2.5 rounded-xl text-xs font-medium border transition-colors cursor-pointer ${
+                      className={`py-2.5 rounded-xl text-xs font-bold border-2 transition-colors cursor-pointer ${
                         selected.protectionLevel === lvl
-                          ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]'
-                          : 'bg-app-main border-app text-app-secondary hover:border-[#244C3C]/35'
+                          ? 'sakina-option-selected'
+                          : 'bg-app-main border-app text-app-primary hover:border-[#0F3D2E]/40'
                       }`}
                     >
                       {lvl === 'strict' ? t('صارم', 'Strict') : lvl === 'enhanced' ? t('مُعزّز', 'Enhanced') : t('متوازن', 'Balanced')}

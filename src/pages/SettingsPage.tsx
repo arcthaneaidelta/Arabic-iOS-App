@@ -89,8 +89,8 @@ export const SettingsPage: React.FC = () => {
                     setRole(r);
                     showToast(t('تم تحديث دور الحساب.', 'Account role updated.'));
                   }}
-                  className={`py-2.5 rounded-xl text-xs font-medium border cursor-pointer ${
-                    state.role === r ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]' : 'bg-app-main border-app text-app-secondary'
+                  className={`py-2.5 rounded-xl text-xs font-bold border-2 cursor-pointer ${
+                    state.role === r ? 'sakina-option-selected' : 'bg-app-main border-app text-app-primary'
                   }`}
                 >
                   {r === 'personal' ? t('شخصي', 'Personal') : t('ولي أمر', 'Parent')}
@@ -123,8 +123,8 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setLanguage('ar')}
-              className={`py-3 rounded-xl text-sm font-medium border cursor-pointer ${
-                state.language === 'ar' ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]' : 'bg-app-main border-app text-app-secondary'
+              className={`py-3 rounded-xl text-sm font-bold border-2 cursor-pointer ${
+                state.language === 'ar' ? 'sakina-option-selected' : 'bg-app-main border-app text-app-primary'
               }`}
             >
               العربية (RTL)
@@ -132,8 +132,8 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setLanguage('en')}
-              className={`py-3 rounded-xl text-sm font-medium border cursor-pointer ${
-                state.language === 'en' ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]' : 'bg-app-main border-app text-app-secondary'
+              className={`py-3 rounded-xl text-sm font-bold border-2 cursor-pointer ${
+                state.language === 'en' ? 'sakina-option-selected' : 'bg-app-main border-app text-app-primary'
               }`}
             >
               English (LTR)
@@ -157,8 +157,8 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setTheme('light')}
-              className={`py-3 rounded-xl text-sm font-medium border inline-flex items-center justify-center gap-2 cursor-pointer ${
-                state.theme === 'light' ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]' : 'bg-app-main border-app text-app-secondary'
+              className={`py-3 rounded-xl text-sm font-bold border-2 inline-flex items-center justify-center gap-2 cursor-pointer ${
+                state.theme === 'light' ? 'sakina-option-selected' : 'bg-app-main border-app text-app-primary'
               }`}
             >
               <Sun className="w-4 h-4" />
@@ -167,8 +167,8 @@ export const SettingsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setTheme('dark')}
-              className={`py-3 rounded-xl text-sm font-medium border inline-flex items-center justify-center gap-2 cursor-pointer ${
-                state.theme === 'dark' ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]' : 'bg-app-main border-app text-app-secondary'
+              className={`py-3 rounded-xl text-sm font-bold border-2 inline-flex items-center justify-center gap-2 cursor-pointer ${
+                state.theme === 'dark' ? 'sakina-option-selected' : 'bg-app-main border-app text-app-primary'
               }`}
             >
               <Moon className="w-4 h-4" />
@@ -194,10 +194,10 @@ export const SettingsPage: React.FC = () => {
                   setProtectionLevel(lvl);
                   showToast(t('تم تحديث مستوى الحماية الافتراضي.', 'Default protection updated.'));
                 }}
-                className={`py-2.5 rounded-xl text-xs font-medium border cursor-pointer ${
+                className={`py-2.5 rounded-xl text-xs font-bold border-2 cursor-pointer ${
                   state.protectionLevel === lvl
-                    ? 'bg-[#244C3C] text-[#FEFDF9] border-[#244C3C]'
-                    : 'bg-app-main border-app text-app-secondary'
+                    ? 'sakina-option-selected'
+                    : 'bg-app-main border-app text-app-primary'
                 }`}
               >
                 {lvl === 'strict' ? t('صارم', 'Strict') : lvl === 'enhanced' ? t('مُعزّز', 'Enhanced') : t('متوازن', 'Balanced')}

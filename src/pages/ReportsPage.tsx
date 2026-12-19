@@ -224,8 +224,8 @@ export const ReportsPage: React.FC = () => {
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
-                className={`px-3 py-1.5 rounded-lg font-medium cursor-pointer ${
-                  range === r ? 'bg-[#244C3C] text-[#FEFDF9]' : 'text-app-secondary'
+                className={`px-3.5 py-1.5 rounded-lg font-bold cursor-pointer ${
+                  range === r ? 'bg-[#0F3D2E] text-white' : 'text-app-secondary hover:text-app-primary'
                 }`}
               >
                 {r === 'daily' ? t('يومي', 'Daily') : r === 'weekly' ? t('أسبوعي', 'Weekly') : t('شهري', 'Monthly')}
